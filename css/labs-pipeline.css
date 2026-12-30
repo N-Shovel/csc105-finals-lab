@@ -1,0 +1,10 @@
+.pipeline-grid { width: auto; font-size: 14.5px; }
+.pipeline-grid th, .pipeline-grid td { padding: 7px 8px; text-align: center; border: 1px solid var(--hair); min-width: 44px; font-family: var(--mono); }
+.pipeline-grid td:first-child, .pipeline-grid th:first-child { text-align: left; white-space: nowrap; padding-inline: 8px; min-width: 60px; }
+.pipeline-if { background: light-dark(#dfe3e7, #3a4046); }
+.pipeline-id { background: var(--num); }
+.pipeline-ex { background: var(--key); }
+.pipeline-mem { background: light-dark(#cfe9c9, #2b5230); }
+.pipeline-wb { background: light-dark(#e2d3f3, #4c3568); }
+.pipeline-stall { background: var(--trap); font-style: italic; }
+.pipeline-now { outline: 3px solid var(--rule); outline-offset: -3px; font-weight: 700; }

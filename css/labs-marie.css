@@ -1,0 +1,21 @@
+.marie-small { font-size: 13.5px; color: var(--soft); }
+.marie-small em { font-style: normal; font-weight: 700; color: var(--ink); }
+.marie-side { display: grid; gap: 14px; align-content: start; }
+.marie-player { display: grid; gap: 14px; }
+.marie-player[hidden] { display: none; }
+.marie-phase { align-items: center; margin-bottom: 14px; }
+.marie-phase strong { font: 600 19px/1.3 var(--mono); margin-left: 8px; }
+.marie-list { margin: 0; font-size: 14.5px; white-space: nowrap; }
+.marie-list td { padding: 5px 10px; }
+.marie-list td:first-child { min-width: 76px; padding-left: 6px; }
+.marie-rtl { margin: 0 0 10px; }
+.marie-rtl strong { font-family: var(--mono); margin-right: 12px; }
+.marie-pic { width: 100%; max-width: 480px; display: block; }
+.marie-svg-soft { fill: var(--soft); }
+.marie-svg-mono { font-family: var(--mono); font-weight: 600; }
+.marie-svg-tag { font-weight: 700; }
+.marie-word { display: grid; gap: 6px; margin-bottom: 14px; }
+.marie-word strong { font: 600 19px/1.2 var(--mono); }
+.marie-pic text { font-size: 15px; }
+.marie-check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.marie-side .regs { grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); }

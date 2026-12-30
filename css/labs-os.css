@@ -1,0 +1,22 @@
+/* OS labs: user space over kernel space. */
+.os-board { display: grid; gap: 8px; margin-top: 12px; }
+.os-space { border: 1.5px dashed var(--rule); padding: 10px 12px 12px; display: grid; gap: 8px; align-content: start; }
+.os-space > b { font: 600 15px/1.3 var(--head); }
+.os-kernel { border: 2.5px solid var(--rule); background: var(--panel); }
+.os-quiet { border-color: var(--hair); }
+.os-stack { flex-direction: column; }
+.os-tag { display: block; font: 600 13px/1.4 var(--body); }
+.os-table { display: grid; gap: 6px; font-size: 14px; }
+.os-ask { margin: 12px 0 0; max-width: none; }
+.os-regs { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.os-regs .reg span { font-size: 16px; }
+.os-checks, .os-checks label { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.os-checks { flex-wrap: wrap; gap: 0 18px; align-self: end; }
+label.os-checks { flex-wrap: nowrap; gap: 10px; }
+.os-checks[hidden] { display: none; }
+.os-bins .cell { overflow-wrap: anywhere; }
+.os-panel { border-top: 1px solid var(--hair); padding-top: 4px; display: grid; gap: 12px; }
+.os-bins { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.os-flow { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.os-flow li { margin: 0; text-align: left; font-family: var(--body); }
+.os-flow small { display: block; font-size: 13px; }
