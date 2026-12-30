@@ -1,6 +1,6 @@
 /* Pages and routing. Study rules live in study.js, content in topics/, visualizers in labs/. */
 {
-  const { h, esc, topics, labs, problems, store, study, rng } = CSC;
+  const { h, s: svg, esc, topics, labs, problems, store, study, rng, icons } = CSC;
   const main = document.getElementById("main");
   const EXAM = new Date("2027-01-04T08:00:00+08:00");
   const PLAN = [
@@ -34,37 +34,37 @@
     const n = study.next();
     const overall = topics.reduce((sum, t) => sum + study.mastery(t).all, 0) / topics.length;
     const dueCount = study.due(study.cards()).length;
-    const big = h("strong", {}), small = h("span", { class: "left" }), phone = h("p", { class: "phone" }), vert = h("span", { class: "vert", "aria-hidden": "true" });
-    const tick = () => { const [a, b] = untilExam(); big.textContent = a; small.textContent = b; phone.innerHTML = `<b>${a}</b> ${b}`; vert.textContent = "CSC105 finals"; };
+    const big = h("strong", {}), small = h("span", { class: "left" });
+    const tick = () => { [big.textContent, small.textContent] = untilExam(); };
     tick();
     const timer = setInterval(tick, 3e4);
     leave = () => clearInterval(timer);
 
+    const bar = share => h("span", { class: "pinbar" }, h("i", { style: `width:${pct(share)}` }));
     const left = topics.map(t => {
       const m = study.mastery(t).all;
       return h("li", {}, h("a", { class: "pin", href: "#/learn/" + t.id },
         h("span", { class: "tag" }, h("b", {}, t.short), h("small", {}, `${t.ps.length || "No"} set items, ${pct(m)} mastered`),
-          h("span", { class: "pinbar", style: "display:block" }, h("i", { style: `width:${pct(m)}` }))),
+          bar(m)),
         h("span", { class: "leg" }, String(t.n))));
     });
-    const tools = [["Problem set", "All 62 items explained", "#/set"], ["Mock final", "60 items, timed", "#/quiz/mock"], ["Quiz", "Pick topics and length", "#/quiz"], ["Flashcards", `${dueCount} due now`, "#/cards"], ["Practice", "Endless worked problems", "#/practice"], ["Labs", `${labs.length} visualizers`, "#/labs"], ["Cheat sheet", "Last-day review", "#/sheet"]];
-    const right = tools.map(([a, b, href], i) => h("li", {}, h("a", { class: "pin", href },
-      h("span", { class: "tag" }, h("b", {}, a), h("small", {}, b)), h("span", { class: "leg" }, String(14 - i)))));
+    const tools = [["Problem set", "All 62 items explained", "#/set", "set"], ["Mock final", "60 items, timed", "#/quiz/mock", "mock"], ["Quiz", "Pick topics and length", "#/quiz", "quiz"], ["Flashcards", `${dueCount} due now`, "#/cards", "cards"], ["Practice", "Endless worked problems", "#/practice", "practice"], ["Labs", `${labs.length} visualizers`, "#/labs", "labs"], ["Cheat sheet", "Last-day review", "#/sheet", "sheet"]];
+    const right = tools.map(([a, b, href, icon], i) => h("li", {}, h("a", { class: "pin", href },
+      h("span", { class: "tag" }, svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: icons[icon] })), h("b", {}, a), h("small", {}, b)), h("span", { class: "leg" }, String(14 - i)))));
 
     const today = new Date().toLocaleDateString("en-CA");
     main.replaceChildren(
       h("section", { class: "hero" }, h("div", { class: "wrap" },
         h("div", { class: "hero-head" },
           h("h1", {}, "Computer architecture final"),
-          h("div", {}, phone, h("p", {}, "Monday, January 4, 8:00 to 10:00 AM. Face to face, multiple choice."))),
+          h("p", {}, "Monday, January 4, 8:00 to 10:00 AM. Face to face, multiple choice.")),
         h("div", { class: "dip" },
           h("ul", { class: "pins l", "aria-label": "Topics" }, left),
-          h("div", { class: "body" }, big, small, h("span", { class: "when" }, `Overall mastery ${pct(overall)}`), link("#/learn/" + n.t.id, "Study " + n.t.short), vert),
-          h("ul", { class: "pins r", "aria-label": "Tools" }, right)),
-        h("p", { class: "phone" }, link("#/learn/" + n.t.id, "Study next: " + n.t.short, "btn primary")))),
+          h("div", { class: "body" }, big, small, h("span", { class: "when" }, `Overall mastery ${pct(overall)}`, bar(overall)), link("#/learn/" + n.t.id, "Study " + n.t.short)),
+          h("ul", { class: "pins r", "aria-label": "Tools" }, right)))),
       h("div", { class: "wrap" },
         h("section", { class: "section" }, h("h2", {}, "Four days, one plan"),
-          h("p", {}, "Heavier topics come first. Tick a task when it is done. Pins fill as you read, recall cards and answer questions correctly."),
+          h("p", {}, "Heavier topics come first. Tick a task when it is done. The bars fill as you read, recall cards and answer questions correctly."),
           h("div", { class: "plan" }, PLAN.map(d => h("div", { class: "day" + (d.day === today ? " today" : "") }, h("h3", {}, d.name),
             d.tasks.map(([text, href], i) => {
               const id = d.day + i, a = h("a", { href, class: store.data.plan[id] ? "done" : "" }, text);
@@ -173,7 +173,7 @@
         e.preventDefault();
         const marks = inputs.map(({ f, input, box }) => { const ok = study.check(f, input.value); box.classList.toggle("ok", ok); box.classList.toggle("no", !ok); input.setAttribute("aria-invalid", !ok); return ok; });
         const all = marks.every(Boolean);
-        out.textContent = all ? (clean ? "Correct." : "Correct, with help. Try a new one without the steps.") : `${marks.filter(Boolean).length} of ${marks.length} correct. Check the pink box, or show the first step.`;
+        out.textContent = all ? (clean ? "Correct." : "Correct, with help. Try a new one without the steps.") : `${marks.filter(Boolean).length} of ${marks.length} correct. Check the red box, or show the first step.`;
         if (all && clean && !scored) { scored = true; store.data.solved[p.id] = (store.data.solved[p.id] || 0) + 1; store.save(); }
         if (all) while (shown < q.steps.length) more.click();
       } }, h("div", { class: "ans" }, inputs.map(x => x.box), h("button", { class: "btn primary" }, "Check")));
@@ -277,7 +277,7 @@
       delete store.data.session; store.save();
       results(s, list);
     };
-    const go = n => { s.i = Math.max(0, Math.min(list.length - 1, n)); store.save(); draw(); window.scrollTo(0, 0); };
+    const go = n => { s.i = Math.max(0, Math.min(list.length - 1, n)); store.save(); draw(); window.scrollTo({ top: 0, behavior: "instant" }); };
     const draw = () => {
       const i = s.i, last = i === list.length - 1, answered = s.picks.filter(p => p != null).length;
       page(h("div", { class: "row", style: "justify-content:space-between" }, h("span", { class: "count" }, `Question ${i + 1} of ${list.length}, ${answered} answered`), clock),
@@ -311,7 +311,7 @@
       h("div", { class: "row" }, wrong.length ? h("button", { type: "button", class: "btn primary", onclick: () => start({ list: wrong.map(w => w.q), exam: false }) }, `Retry the ${wrong.length} I missed`) : "", link("#/quiz", "New quiz")),
       wrong.length ? h("h2", { class: "section" }, "Review") : "",
       wrong.map(({ q, i }) => question(q, { order: s.orders[i], picked: s.picks[i] ?? -1, label: topicOf(q.topic).short + (s.picks[i] == null ? ", not answered" : "") })));
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   /* ---------- Problem set ---------- */
@@ -341,13 +341,23 @@
     if (key === "learn" && b && main.dataset.at === "learn/" + a) return document.getElementById("s-" + b)?.scrollIntoView();
     main.dataset.at = key + "/" + (a || "");
     leave?.(); leave = null;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
     routes[key](a, b);
     document.title = (titles[key] ? titles[key] + " | " : "") + "CSC105 finals lab";
     document.querySelectorAll(".top nav a").forEach(x => x.getAttribute("href") === "#/" + key && key ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-    document.querySelector(".top nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // phone: the menu scrolls sideways
+    const nav = document.querySelector(".top nav"), tab = nav.querySelector("[aria-current]");
+    if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2; // phone: the menu scrolls sideways. scrollIntoView here would cancel the page scroll
     if (first !== true) main.focus({ preventScroll: true });
   }
+  /* Theme switch. A choice that equals the system setting is not stored, so the site keeps following the system. */
+  const scheme = document.querySelector('meta[name="color-scheme"]'), THEME = "csc105-theme";
+  document.getElementById("theme").addEventListener("click", () => {
+    const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const want = (scheme.content === "light dark" ? system : scheme.content) === "dark" ? "light" : "dark";
+    scheme.content = want === system ? "light dark" : want;
+    try { want === system ? localStorage.removeItem(THEME) : localStorage.setItem(THEME, want); } catch { /* no storage: lasts until the page closes */ }
+  });
+  window.addEventListener("storage", e => { if (e.key === THEME) scheme.content = e.newValue ?? "light dark"; });
   document.getElementById("skip").addEventListener("click", e => { e.preventDefault(); main.focus(); });
   window.addEventListener("hashchange", route);
   /* A link to the page already open fires no hashchange, so run it again ("New quiz" after a quiz). */

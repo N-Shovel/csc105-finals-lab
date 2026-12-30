@@ -1,9 +1,9 @@
 .memory-player, .memory-grid, .memory-funnel { display: grid; gap: 14px; }
 .memory-grid { gap: 6px; margin: 12px 0; }
-.memory-set { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; padding: 5px; border: 2px solid transparent; }
+.memory-set { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; padding: 5px; border: 2px solid transparent; border-radius: 8px; }
 .memory-set > b:empty { display: none; }
 .memory-set > b:empty + .cells { grid-column: 1 / -1; }
-.memory-look { border-color: var(--rule); }
+.memory-look { border-color: var(--brand); }
 .memory-set .cell { min-width: 104px; }
 .memory-set small, .memory-refs small { display: block; font: 13px/1.3 var(--body); }
 .memory-refs { margin-bottom: 4px; }
@@ -11,13 +11,13 @@
 .memory-ask .btn { min-width: 90px; justify-content: center; }
 .memory-warn { margin: 0; color: var(--bad); font-weight: 600; }
 .memory-warn:empty { display: none; }
-.memory-split { display: flex; height: 40px; border: 1.5px solid var(--rule); }
+.memory-split { display: flex; height: 40px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
 .memory-split span { flex: 1 1 0; min-width: 18px; display: grid; place-items: center; font: 600 15px/1 var(--mono); }
-.memory-split span + span { border-left: 1.5px solid var(--rule); }
+.memory-split span + span { border-left: 1px solid var(--rule); }
 .memory-key { list-style: none; padding: 0; font-size: 15.5px; }
 .memory-funnel { gap: 10px; }
-.memory-track { height: 22px; border: 1.5px solid var(--rule); margin-top: 4px; }
-.memory-track i { display: block; height: 100%; background: var(--num); border-right: 1.5px solid var(--rule); }
+.memory-track { height: 22px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.memory-track i { display: block; height: 100%; background: var(--num); border-right: 1px solid var(--edge); }
 .memory-player ~ details summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
 .memory-flat { display: flex; flex-wrap: wrap; }
 .memory-flat .memory-set { display: block; }

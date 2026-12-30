@@ -1,8 +1,8 @@
 /* OS labs: user space over kernel space. */
 .os-board { display: grid; gap: 8px; margin-top: 12px; }
-.os-space { border: 1.5px dashed var(--rule); padding: 10px 12px 12px; display: grid; gap: 8px; align-content: start; }
+.os-space { border: 1.5px dashed var(--edge); border-radius: 8px; padding: 10px 12px 12px; display: grid; gap: 8px; align-content: start; }
 .os-space > b { font: 600 15px/1.3 var(--head); }
-.os-kernel { border: 2.5px solid var(--rule); background: var(--panel); }
+.os-kernel { border: 2px solid var(--edge); background: var(--panel); }
 .os-quiet { border-color: var(--hair); }
 .os-stack { flex-direction: column; }
 .os-tag { display: block; font: 600 13px/1.4 var(--body); }

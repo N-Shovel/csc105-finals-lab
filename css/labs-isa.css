@@ -4,7 +4,7 @@
 .isa-out, .isa-watch:not([hidden]) { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .isa-watch h4 { margin: 0; }
 .isa-four { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); }
-.isa-m { border: 1.5px solid var(--rule); padding: 10px; display: grid; gap: 9px; align-content: start; font-size: 15px; line-height: 1.4; }
+.isa-m { border: 1px solid var(--rule); border-radius: 8px; padding: 12px; display: grid; gap: 9px; align-content: start; font-size: 15px; line-height: 1.4; }
 .isa-m h4, .isa-m p { margin: 0; }
 .isa-m .isa-count { font-weight: 600; border-top: 1px solid var(--hair); padding-top: 7px; font-variant-numeric: tabular-nums; }
 .isa-code { margin: 0; padding-left: 1.5em; font: 14px/1.5 var(--mono); }
@@ -15,7 +15,7 @@
 .isa-regs .reg { flex: 1 1 48px; padding: 4px 8px; }
 .isa-mem .cell { padding: 3px 7px; font-size: 14px; }
 .isa-mem small, .isa-stack small { display: block; font: 13px/1.2 var(--body); }
-.isa-stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 132px; border-bottom: 3px solid var(--rule); padding-bottom: 4px; }
+.isa-stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 132px; border-bottom: 3px solid var(--edge); padding-bottom: 4px; }
 .isa-stack .cell { padding: 2px 8px; }
 .isa-film { display: flex; gap: 12px; align-items: end; }
 .isa-film > div { flex: none; width: 84px; text-align: center; font-size: 14px; }
@@ -24,9 +24,9 @@
 .isa-order small { display: block; font-size: 14px; }
 .isa-order .btn { padding: 8px 10px; }
 .isa-strip { list-style: none; margin: 0 0 12px; padding: 0; max-width: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); counter-reset: isa; }
-.isa-strip li { counter-increment: isa; margin: 0; border: 1.5px solid var(--hair); padding: 6px 8px; font-size: 14px; line-height: 1.3; }
+.isa-strip li { counter-increment: isa; margin: 0; border: 1px solid var(--hair); border-radius: 6px; padding: 6px 8px; font-size: 14px; line-height: 1.3; }
 .isa-strip li::before { content: counter(isa) ". "; }
-.isa-strip li.is-active { border-color: var(--rule); font-weight: 700; }
+.isa-strip li.is-active { border-color: var(--edge); font-weight: 700; }
 .isa-bars { display: grid; gap: 14px; max-width: 620px; font-weight: 600; }
-.isa-bars i { display: block; height: 28px; border: 1.5px solid var(--rule); margin-top: 4px; }
+.isa-bars i { display: block; height: 28px; border: 1px solid var(--rule); border-radius: 4px; margin-top: 4px; }
 .isa-svg { max-width: none; display: block; }

@@ -2,7 +2,7 @@
 
 A study site for the CSC105 Computer Organization and Architecture final: notes with highlights, visual labs, flashcards, quizzes, practice problems with drawn solutions, and the class problem set explained item by item.
 
-**Live site:** https://n-shovel.github.io/csc105-finals-lab/
+**Live site:** https://csc105-finals-lab.vercel.app
 
 ## What is inside
 
@@ -19,6 +19,8 @@ A study site for the CSC105 Computer Organization and Architecture final: notes 
 Topics: Assembly, MARIE, instruction set architecture, operating systems, disk and RAID, pipelining, memory.
 
 Progress is saved in the browser you use. Nothing is sent anywhere.
+
+The site follows your system's light or dark setting. The button in the header switches it and remembers your choice.
 
 ## Run locally
 
@@ -41,6 +43,7 @@ css/labs-*.css       styles for one topic's labs
 js/core.js           content registry, saved progress, step player
 js/topics/*.js       notes, cards, quiz and problem-set items for each topic
 js/labs/*.js         visualizers and practice generators for each topic
+js/icons.js          tool icons on the home page
 js/study.js          mastery, flashcard timing, quiz building, answer checking
 js/app.js            pages and routing
 ```
@@ -48,3 +51,7 @@ js/app.js            pages and routing
 ## About the answers
 
 The class problem set has no official answer key. The answers here were worked out from the class handouts and the references listed at the end of each topic. If your instructor says otherwise, follow your instructor.
+
+## Credits
+
+Colors, radii and shadows follow Microsoft's [Fluent UI](https://github.com/microsoft/fluentui). Icons are from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons), copyright Microsoft Corporation, MIT License. This is a student project and is not made or endorsed by Microsoft.

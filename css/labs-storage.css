@@ -1,22 +1,22 @@
 /* Disk and RAID labs. */
 .storage-disk { width: 100%; max-width: 420px; display: block; }
 .storage-sector { fill: var(--paper); stroke: var(--hair); stroke-width: 1; }
-.storage-sector.storage-on { fill: var(--panel); stroke: var(--rule); }
+.storage-sector.storage-on { fill: var(--panel); stroke: var(--edge); }
 .storage-sector.storage-target { fill: var(--key); stroke: var(--ink); stroke-width: 2.5; }
 .storage-disk text { font-size: 14.5px; }
 .storage-disk .storage-tnum { font-weight: 700; }
-.storage-hub { fill: var(--rule); }
+.storage-hub { fill: var(--edge); }
 .storage-arm { stroke: var(--soft); stroke-width: 6; }
 .storage-head { fill: none; stroke: var(--bad); stroke-width: 3; }
 
-.storage-track { display: flex; height: 34px; border: 1.5px solid var(--rule); background: var(--panel); }
+.storage-track { display: flex; height: 34px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; background: var(--panel); }
 .storage-track span { display: block; }
 .storage-track i { display: block; height: 100%; }
 .storage-s0 { background: var(--num); }
 .storage-s1 { background: repeating-linear-gradient(135deg, var(--key) 0 7px, var(--paper) 7px 10px); }
 .storage-s2 { background: var(--ink); }
 .storage-key { list-style: none; padding: 0; margin: 10px 0 0; }
-.storage-key i { display: inline-block; width: 18px; height: 18px; border: 1px solid var(--rule); vertical-align: -3px; margin-right: 8px; }
+.storage-key i { display: inline-block; width: 18px; height: 18px; border: 1px solid var(--rule); border-radius: 4px; vertical-align: -3px; margin-right: 8px; }
 
 .storage-flush { padding: 0; }
 .storage-ask, .storage-flush > .note { margin: 0; }
@@ -30,5 +30,5 @@
 .storage-xor { width: auto; margin: 0 0 14px; }
 .storage-xor th { font-size: 15px; white-space: nowrap; padding-right: 18px; border-bottom: 1px solid var(--hair); }
 .storage-xor td { font-family: var(--mono); font-size: 17px; text-align: center; padding: 6px 11px; }
-.storage-result > * { border-top: 2px solid var(--rule); font-weight: 700; }
+.storage-result > * { border-top: 2px solid var(--edge); font-weight: 700; }
 .storage-gap { margin-top: 14px; }
