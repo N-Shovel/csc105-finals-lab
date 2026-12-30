@@ -21,11 +21,11 @@ function html(text, where) {
   const open = [];
   for (const [, close, tag, , self] of String(text).matchAll(/<(\/?)([a-z][a-z0-9]*)((?:\s[^>]*?)?)(\/?)>/gi)) {
     if (/^(br|hr|img|input|col)$/i.test(tag) || self) continue;
-    if (!close) open.push(tag); else if (open.pop() !== tag) return bad(false, `${where}: bad nesting at </${tag}>`);
+    if (!close) { bad(!(tag === "mark" && open.includes("mark")), `${where}: nested mark`); open.push(tag); }
+    else if (open.pop() !== tag) return bad(false, `${where}: bad nesting at </${tag}>`);
   }
   bad(!open.length, `${where}: not closed: ${open}`);
-  bad(!/<mark(?! class="[ktn]">)/.test(text), `${where}: mark without a pen`);
-  bad(!/<mark[^>]*>[^]*?<mark[^>]*>[^]*?<\/mark>[^]*?<\/mark>/.test(String(text).replace(/<mark[^>]*>[^<]*<\/mark>/g, "")), `${where}: nested mark`);
+  bad(!/<mark(?! class="[sputn]" data-why="[^"]{4,}">)/.test(text), `${where}: highlight without a pen or a reason`);
   bad(!/undefined|NaN|\[object/.test(text), `${where}: broken value`);
 }
 function item(q, where) {

@@ -19,7 +19,7 @@ const longest = t.quiz.filter(q => q.c.every((c, i) => i === q.a || strip(c).len
 assert(longest <= t.quiz.length / 3, "right answer is the longest in " + longest);
 for (const s of t.sections) {
   const marks = s.html.match(/<mark/g).length;
-  assert(marks >= 3 && marks <= 9, `${s.id} has ${marks} marks`);
+  assert(marks >= 3 && marks <= 20, `${s.id} has ${marks} marks`);
   if (s.lab) assert(CSC.labs.some(l => l.id === s.lab), s.lab);
 }
 

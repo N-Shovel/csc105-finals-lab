@@ -6,10 +6,10 @@ CSC.topic({
     {
       id: "contract", title: "The ISA is a contract",
       html: `
-<p>Software is a list of instructions. Hardware is a set of circuits. They meet at one agreed point, the <mark class="k">instruction set architecture (ISA)</mark>. Its role is to be <mark class="k">the interface between hardware and software</mark>.</p>
+<p>Software is a list of instructions. Hardware is a set of circuits. They meet at one agreed point, the <mark class="s" data-why="The term this whole topic defines.">instruction set architecture (ISA)</mark>. Its role is to be <mark class="p" data-why="The definition to choose in a question. Interface is the key word.">the interface between hardware and software</mark>.</p>
 <p>Think of a contract with two sides. The program promises to use only the instructions, registers and formats that the ISA defines. The processor promises to give the documented result for each one.</p>
 <h3>ISA versus implementation</h3>
-<p>The ISA says <mark class="k">what</mark> each instruction does. The implementation, also called the <mark class="k">microarchitecture</mark>, decides how the circuits do it.</p>
+<p><mark class="s" data-why="One half of the comparison.">The ISA</mark> says <mark class="p" data-why="The ISA answers what. If a choice talks about how the circuits work, it is not the ISA.">what</mark> each instruction does. The implementation, also called the <mark class="s" data-why="The opposite of the ISA. Two chips can have one ISA and different versions of this.">microarchitecture</mark>, decides <mark class="p" data-why="The key word is how. The ISA only says what.">how the circuits do it</mark>.</p>
 <p>Example: <code>ADD R1, R2, R3</code> with R2 = 4 and R3 = 9. The ISA promises R1 = 13. Chip X may need 1 clock cycle and chip Y may need 3. Both keep the contract, so the same program runs on both. Only the speed changes.</p>
 <div class="note must"><b>One question to sort any item.</b> Can a correct program see it or name it? Then it belongs to the ISA. Does it change only speed, power or cost? Then it belongs to the implementation.</div>
 <div class="scroll"><table>
@@ -19,7 +19,7 @@ CSC.topic({
 <tr><td>Data types and sizes</td><td>Cache size and number of cache levels</td></tr>
 <tr><td>Registers that a program can name</td><td>Clock frequency</td></tr>
 <tr><td>Addressing modes: the ways to find an operand</td><td>Number of adders inside the chip</td></tr>
-<tr><td>Control flow: branches, jumps, conditions</td><td><mark class="t">Disk storage</mark>, screens, fans, networks</td></tr>
+<tr><td>Control flow: branches, jumps, conditions</td><td><mark class="t" data-why="It is a real computer part, so it looks right. But it is a device outside the processor.">Disk storage</mark>, screens, fans, networks</td></tr>
 </tbody></table></div>
 <p>The left column is also the designer's checklist. Each line is a decision that must be made before anyone can write a program for the machine.</p>
 <div class="note trap"><b>Trap.</b> A question may list real computer parts and ask which is not in the ISA. A disk is a real part, but it is a device outside the processor. An ISA can offer instructions that talk to devices. It does not contain the devices.</div>`
@@ -29,12 +29,12 @@ CSC.topic({
       html: `
 <p>Memory stores an instruction as bits. This is machine code. Assembly language writes the same instruction with short names that people can read.</p>
 <ul>
-<li><mark class="k">Opcode</mark>: the bits that say which operation to perform.</li>
-<li><mark class="k">Operand</mark>: the data, register or address that the operation uses.</li>
-<li><mark class="k">Mnemonic</mark>: the readable short name for an opcode, such as ADD, SUB or LOAD.</li>
+<li><mark class="s" data-why="Part 1 of an instruction. Say it with its job: operation.">Opcode</mark>: the <mark class="p" data-why="What an opcode is made of.">bits</mark> that say <mark class="u" data-why="The opcode answers what to do.">which operation to perform</mark>.</li>
+<li><mark class="s" data-why="Part 2 of an instruction. Say it with its job: what the operation works on.">Operand</mark>: <mark class="p" data-why="What an operand can be.">the data, register or address</mark> that <mark class="u" data-why="The operand answers with what.">the operation uses</mark>.</li>
+<li><mark class="s" data-why="The human version of the opcode.">Mnemonic</mark>: the <mark class="u" data-why="This word separates it from the opcode, which is bits.">readable</mark> <mark class="p" data-why="What a mnemonic is.">short name for an opcode</mark>, such as ADD, SUB or LOAD.</li>
 </ul>
 <h3>Split a real word</h3>
-<p>A MARIE instruction has 16 bits: a <mark class="n">4</mark>-bit opcode, then a <mark class="n">12</mark>-bit address. In hexadecimal one digit is 4 bits, so the first digit is the opcode and the other three are the address.</p>
+<p>A MARIE instruction has 16 bits: a <mark class="n" data-why="4 bits is one hex digit, so the first digit is the opcode.">4</mark>-bit opcode, then a <mark class="n" data-why="12 bits is three hex digits, so the last three are the address.">12</mark>-bit address. In hexadecimal one digit is 4 bits, so the first digit is the opcode and the other three are the address.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Word (hex)</th><th scope="col">Opcode</th><th scope="col">Address field</th><th scope="col">Mnemonic form</th></tr></thead>
 <tbody>
@@ -42,15 +42,15 @@ CSC.topic({
 <tr><td><code>3123</code></td><td><code>3</code> = 0011</td><td><code>123</code></td><td>Add 123: add the word at 123 to AC</td></tr>
 <tr><td><code>7000</code></td><td><code>7</code> = 0111</td><td>not used</td><td>Halt: no operand is written</td></tr>
 </tbody></table></div>
-<div class="note calc"><b>Field sizes.</b> A field of n bits has 2<sup>n</sup> patterns. Four opcode bits allow 2<sup>4</sup> = <mark class="n">16</mark> operations. Twelve address bits reach 2<sup>12</sup> = 4,096 words. More bits for one field leave fewer bits for the others.</div>
-<p>An <strong>explicit</strong> operand is written in the instruction. An <strong>implicit</strong> operand is not written, because the ISA already says where it is. In <code>Add 123</code>, the address is explicit and AC is implicit.</p>
-<div class="note trap"><b>Trap.</b> Do not mix the pairs. The machine reads the <mark class="t">opcode</mark>. The programmer types the mnemonic. The instruction register is a place in the CPU that holds the whole instruction. It is not a field of the instruction.</div>
+<div class="note calc"><b>Field sizes.</b> A field of n bits has 2<sup>n</sup> patterns. Four opcode bits allow 2<sup>4</sup> = <mark class="n" data-why="2 to the power 4. The number of opcode bits limits the number of operations.">16</mark> operations. Twelve address bits reach 2<sup>12</sup> = 4,096 words. More bits for one field leave fewer bits for the others.</div>
+<p>An <mark class="s" data-why="One of a pair."><strong>explicit</strong> operand</mark> is <mark class="p" data-why="You can see it in the line.">written in the instruction</mark>. An <mark class="s" data-why="The other one of the pair."><strong>implicit</strong> operand</mark> is <mark class="p" data-why="You cannot see it in the line.">not written</mark>, because <mark class="u" data-why="The reason it can be left out. In MARIE it is always AC.">the ISA already says where it is</mark>. In <code>Add 123</code>, the address is explicit and AC is implicit.</p>
+<div class="note trap"><b>Trap.</b> Do not mix the pairs. The machine reads the <mark class="t" data-why="The machine never sees the word ADD. It reads bits.">opcode</mark>. The programmer types the mnemonic. The instruction register is a place in the CPU that holds the whole instruction. It is not a field of the instruction.</div>
 <p>The same mnemonic can have a different encoding on another ISA. Always use the format of the machine in the question.</p>`
     },
     {
       id: "cycle", title: "The instruction cycle", lab: "isa-cycle",
       html: `
-<p>The processor repeats one loop for every instruction. The short form is <mark class="k">fetch, decode, execute</mark>, and many books add a last step, <mark class="k">store (write back)</mark>. Your handout uses six stages. It is the same loop with more detail.</p>
+<p><mark class="s" data-why="Who does the work.">The processor</mark> <mark class="p" data-why="This loop is the instruction cycle.">repeats one loop for every instruction</mark>. The short form is <mark class="p" data-why="The three stages every version of the cycle has. Learn them in order.">fetch, decode, execute</mark>, and many books add a last step, <mark class="u" data-why="The step that some books add and others leave out. Read which list the question uses.">store (write back)</mark>. Your handout uses six stages. It is the same loop with more detail.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Short form</th><th scope="col">Handout stage</th><th scope="col">Add X, with AC = 7 and M[X] = 5</th></tr></thead>
 <tbody>
@@ -58,13 +58,13 @@ CSC.topic({
 <tr><td>Decode</td><td>2. Decode</td><td>The control unit reads opcode 3 (Add) and address 123 hex.</td></tr>
 <tr><td>Execute</td><td>3. Fetch operand</td><td>The CPU reads 5 from address 123 hex.</td></tr>
 <tr><td>Execute</td><td>4. Execute</td><td>The ALU works out 7 + 5 = 12.</td></tr>
-<tr><td>Store</td><td>5. Save result</td><td>12 is written to <mark class="t">AC</mark>, not to memory.</td></tr>
+<tr><td>Store</td><td>5. Save result</td><td>12 is written to <mark class="t" data-why="Add leaves its result in AC. Writing to memory needs a separate Store.">AC</mark>, not to memory.</td></tr>
 <tr><td>Back to fetch</td><td>6. Select next instruction</td><td>The next address in order, unless a jump or a taken branch changes it.</td></tr>
 </tbody></table></div>
 <div class="note must"><b>Learn it with the reasons.</b> You cannot decode a word you have not fetched. You cannot fetch the operand before decoding tells you its address. You cannot add before you have the operand. You cannot save before you have a result.</div>
 <h3>Two registers to follow</h3>
-<p>The <mark class="k">program counter (PC)</mark> holds the address of the next instruction. The <mark class="k">instruction register (IR)</mark> holds the instruction being worked on now.</p>
-<p>When code runs in order, PC grows by the length of one instruction. A MARIE instruction is one word and MARIE counts in words, so PC grows by <mark class="n">1</mark>. A machine with 4-byte instructions that counts in bytes adds 4.</p>
+<p>The <mark class="s" data-why="The register about the next instruction.">program counter (PC)</mark> holds <mark class="p" data-why="PC holds a place, and the clue word is next.">the address of the next instruction</mark>. The <mark class="s" data-why="The register about the current instruction.">instruction register (IR)</mark> holds <mark class="p" data-why="IR holds the instruction itself, and the clue word is now.">the instruction being worked on now</mark>.</p>
+<p>When code runs in order, PC grows by the length of one instruction. A MARIE instruction is one word and MARIE counts in words, so PC grows by <mark class="n" data-why="One instruction is one word in MARIE, and MARIE counts in words.">1</mark>. A machine with 4-byte instructions that counts in bytes adds 4.</p>
 <div class="note trap"><b>When does PC change?</b> The handout lists "select next instruction" last. In MARIE the +1 already happens during fetch, and a jump replaces the value later. Both descriptions give the same next instruction. If a question asks for the order of stages, follow the handout.</div>
 <p>An indirect instruction such as AddI X needs one more memory read in stage 3. The first read gets a pointer and the second gets the operand.</p>`
     },
@@ -81,37 +81,37 @@ CSC.topic({
 <tr><td><code>POP C</code></td><td></td><td></td><td><code>Store C, R1</code></td></tr>
 </tbody></table></div>
 <ul>
-<li><strong>Stack.</strong> ADD names <mark class="k">no operand</mark>. It removes the top two values (7 and 5) and pushes 12. The stack is last in, first out.</li>
-<li><strong>Accumulator.</strong> One operand and the result are <mark class="k">implicitly in one register, the AC</mark>. The instruction names only the other operand. MARIE works this way.</li>
-<li><strong>Register-memory.</strong> The program names registers, and an arithmetic instruction may also read <mark class="k">one operand from memory</mark>. x86 allows this.</li>
-<li><strong>Load-store</strong> (also called register-register). Arithmetic uses registers only. <mark class="k">Only load and store</mark> touch memory. ARM and MIPS work this way.</li>
+<li><mark class="s" data-why="Machine type 1."><strong>Stack.</strong></mark> ADD names <mark class="u" data-why="Only a stack machine has an ADD with no operands. This is how you recognise it.">no operand</mark>. It removes the top two values (7 and 5) and pushes 12. The stack is <mark class="p" data-why="How a stack works. First in, first out is a queue.">last in, first out</mark>.</li>
+<li><mark class="s" data-why="Machine type 2. MARIE is this type."><strong>Accumulator.</strong></mark> One operand and the result are <mark class="u" data-why="Implicit is the clue word for an accumulator machine. The instruction does not write AC.">implicitly in one register, the AC</mark>. The instruction names only the other operand. MARIE works this way.</li>
+<li><mark class="s" data-why="Machine type 3. x86 is this type."><strong>Register-memory.</strong></mark> The program names registers, and an arithmetic instruction may also read <mark class="u" data-why="The clue for register-memory: arithmetic can read memory directly.">one operand from memory</mark>. x86 allows this.</li>
+<li><mark class="s" data-why="Machine type 4. ARM and MIPS are this type."><strong>Load-store</strong></mark> (also called register-register). Arithmetic <mark class="p" data-why="What load-store arithmetic can use.">uses registers only</mark>. <mark class="u" data-why="The clue for load-store: nothing else may touch memory.">Only load and store</mark> touch memory. ARM and MIPS work this way.</li>
 </ul>
 <h3>Trace the stack with care</h3>
-<p>For A = 9, B = 4: <code>PUSH A</code>, <code>PUSH B</code>, <code>SUB</code>. The top is 4 and 9 is below it. The usual rule is (value below) minus (top), so the result is 9 − 4 = <mark class="n">5</mark>. The order does not matter for ADD. It does for SUB.</p>
-<div class="note trap"><b>Trap.</b> "Each arithmetic instruction names three registers" describes <mark class="t">load-store</mark>, not an accumulator. "First in, first out" describes a queue. No machine in this list uses it.</div>
+<p>For A = 9, B = 4: <code>PUSH A</code>, <code>PUSH B</code>, <code>SUB</code>. The top is 4 and 9 is below it. The usual rule is (value below) minus (top), so the result is 9 − 4 = <mark class="n" data-why="9 − 4, not 4 − 9. The value below the top comes first.">5</mark>. The order does not matter for ADD. It does for SUB.</p>
+<div class="note trap"><b>Trap.</b> "Each arithmetic instruction names three registers" describes <mark class="t" data-why="Three registers in one instruction is the picture of load-store. An accumulator has one.">load-store</mark>, not an accumulator. "First in, first out" describes a queue. No machine in this list uses it.</div>
 <p>In the lab, change the expression and predict which machine needs the most instructions before you run it.</p>`
     },
     {
       id: "cost", title: "Instruction count, memory traffic and registers",
       html: `
-<p><strong>Code density</strong> means how much work fits in each byte of program. High density means <mark class="k">a smaller program</mark>. <strong>Memory traffic</strong> means how much moves between the CPU and memory, both instructions and data.</p>
+<p><mark class="s" data-why="The term being defined."><strong>Code density</strong></mark> means <mark class="p" data-why="What it measures.">how much work fits in each byte of program</mark>. High density means <mark class="u" data-why="What high density means. It is about size, not speed.">a smaller program</mark>. <mark class="s" data-why="The term being defined."><strong>Memory traffic</strong></mark> means <mark class="p" data-why="What it measures.">how much moves between the CPU and memory</mark>, <mark class="u" data-why="Many people forget that fetching instructions is traffic too.">both instructions and data</mark>.</p>
 <p>To compare the four programs for C = A + B we need instruction sizes. Use a simple model: opcode 1 byte, memory address 2 bytes, one register field 1 byte, three register fields together 2 bytes.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Machine</th><th scope="col">Instructions</th><th scope="col">Code bytes</th><th scope="col">Data accesses</th></tr></thead>
 <tbody>
 <tr><td>Stack</td><td>4</td><td>3 + 3 + 1 + 3 = 10</td><td>3</td></tr>
 <tr><td>Accumulator</td><td>3</td><td>3 + 3 + 3 = 9</td><td>3</td></tr>
-<tr><td>Register-memory</td><td><mark class="n">3</mark></td><td>4 + 4 + 4 = 12</td><td>3</td></tr>
-<tr><td>Load-store</td><td><mark class="n">4</mark></td><td>4 + 4 + 3 + 4 = 15</td><td>3</td></tr>
+<tr><td>Register-memory</td><td><mark class="n" data-why="Fewer, because Add reads B from memory by itself.">3</mark></td><td>4 + 4 + 4 = 12</td><td>3</td></tr>
+<tr><td>Load-store</td><td><mark class="n" data-why="One more, because each value needs its own load.">4</mark></td><td>4 + 4 + 3 + 4 = 15</td><td>3</td></tr>
 </tbody></table></div>
-<p>Compare the last two rows. Register-memory puts a memory read inside Add, so it needs <mark class="k">fewer instructions</mark> and has higher code density than load-store. The price is harder decoding and an Add whose time depends on memory.</p>
-<div class="note trap"><b>Trap.</b> Fewer instructions does not mean <mark class="t">zero memory traffic</mark>. A, B and C are still in memory, so all four machines make 3 data accesses here.</div>
+<p>Compare the last two rows. Register-memory puts a memory read inside Add, so it needs <mark class="u" data-why="The advantage of register-memory over load-store.">fewer instructions</mark> and has higher code density than load-store. The price is harder decoding and an Add whose time depends on memory.</p>
+<div class="note trap"><b>Trap.</b> Fewer instructions does not mean <mark class="t" data-why="The values still come from memory, so there are always some data accesses.">zero memory traffic</mark>. A, B and C are still in memory, so all four machines make 3 data accesses here.</div>
 <h3>Why modern processors use general-purpose registers</h3>
-<p>Now use a value twice: D = (A + B) × (A − C). The accumulator must save a partial result in memory and read it back. It makes 7 data accesses. A load-store program keeps A in a register and makes only <mark class="n">4</mark>.</p>
+<p>Now use a value twice: D = (A + B) × (A − C). The accumulator must save a partial result in memory and read it back. It makes 7 data accesses. A load-store program keeps A in a register and makes only <mark class="n" data-why="Down from 7, because A stays in a register and is used twice.">4</mark>.</p>
 <ul>
 <li>Registers are inside the processor, so they are much faster than main memory.</li>
-<li>A value in a register can be used again without another memory read. This <mark class="k">reduces memory traffic</mark>.</li>
-<li>Any register can hold any variable, so a <mark class="k">compiler</mark> can assign them well.</li>
+<li>A value in a register can be used again without another memory read. This <mark class="u" data-why="The main reason for many registers. Exam choices use this phrase.">reduces memory traffic</mark>.</li>
+<li>Any register can hold any variable, so a <mark class="u" data-why="Registers without special jobs are easy for a compiler to assign.">compiler</mark> can assign them well.</li>
 <li>A register name is short. For 32 registers it needs 5 bits. A memory address needs many more.</li>
 </ul>
 <p>Registers also have a cost. Their fields use space in each instruction, and the compiler has to decide which values stay in them.</p>`
@@ -121,39 +121,39 @@ CSC.topic({
       html: `
 <p>These are three design styles. The exam compares them on two points: the length of instructions, and who does the hard work of scheduling.</p>
 <div class="scroll"><table>
-<thead><tr><th scope="col"></th><th scope="col">CISC</th><th scope="col">RISC</th><th scope="col">EPIC</th></tr></thead>
+<thead><tr><th scope="col"></th><th scope="col"><mark class="s" data-why="Style 1. C is for complex.">CISC</mark></th><th scope="col"><mark class="s" data-why="Style 2. R is for reduced.">RISC</mark></th><th scope="col"><mark class="s" data-why="Style 3. E is for explicit: the program says what can run together.">EPIC</mark></th></tr></thead>
 <tbody>
 <tr><td>Name</td><td>Complex Instruction Set Computer</td><td>Reduced Instruction Set Computer</td><td>Explicitly Parallel Instruction Computing</td></tr>
-<tr><td>Length</td><td><mark class="k">Variable</mark> (x86: 1 to 15 bytes)</td><td><mark class="k">Usually fixed</mark> (MIPS: 4 bytes)</td><td><mark class="k">Fixed bundles</mark> (Itanium: 128 bits)</td></tr>
+<tr><td>Length</td><td><mark class="u" data-why="The mark of CISC. x86 is the example to remember.">Variable</mark> (x86: 1 to 15 bytes)</td><td><mark class="u" data-why="The mark of RISC. Usually matters, because there are exceptions.">Usually fixed</mark> (MIPS: 4 bytes)</td><td><mark class="u" data-why="The mark of EPIC: several instructions packed together in one fixed size.">Fixed bundles</mark> (Itanium: 128 bits)</td></tr>
 <tr><td>Why</td><td>Small code</td><td>Simple, fast decoding</td><td>Parallel work is marked in the code</td></tr>
 <tr><td>Memory access</td><td>Arithmetic may use memory</td><td>Load and store only</td><td>Load and store only</td></tr>
-<tr><td>Who schedules parallel work</td><td>Hardware, at run time</td><td>Hardware, at run time, in fast modern chips</td><td><mark class="k">The compiler</mark>, before the program runs</td></tr>
+<tr><td>Who schedules parallel work</td><td>Hardware, at run time</td><td>Hardware, at run time, in fast modern chips</td><td><mark class="u" data-why="Only EPIC moves this work to software. The other two use hardware.">The compiler</mark>, before the program runs</td></tr>
 <tr><td>Example</td><td>x86</td><td>ARM, MIPS</td><td>Itanium (IA-64)</td></tr>
 </tbody></table></div>
 <h3>Why length matters</h3>
 <p>With fixed 4-byte instructions, instruction number 10 (counting from 0) starts at byte 10 × 4 = 40. The decoder knows this at once. With variable lengths, it must work out the size of each instruction before it knows where the next one starts.</p>
 <h3>Inside an EPIC bundle</h3>
-<div class="note calc"><b>Itanium bundle.</b> 3 instructions × 41 bits + a 5-bit template = 123 + 5 = <mark class="n">128</mark> bits. The template says which kind of unit each slot needs. It also marks a <em>stop</em>, the place where later instructions depend on earlier ones.</div>
+<div class="note calc"><b>Itanium bundle.</b> 3 instructions × 41 bits + a 5-bit template = 123 + 5 = <mark class="n" data-why="Three instructions of 41 bits plus a 5-bit template.">128</mark> bits. The template says which kind of unit each slot needs. It also marks a <em>stop</em>, the place where later instructions depend on earlier ones.</div>
 <p>The compiler studies the dependences and writes these marks. The processor can then issue independent instructions together without a large dependence check of its own.</p>
-<div class="note trap"><b>Two comparisons, two answers.</b> In many books, RISC against CISC says that RISC gives <mark class="t">more work to the compiler</mark>, because simple instructions must be combined. When EPIC joins the comparison, RISC and CISC go together: both use complex hardware, such as microcode or out-of-order execution, to schedule at run time. EPIC moves that job to the compiler. Read which machines the question compares.</div>
+<div class="note trap"><b>Two comparisons, two answers.</b> In many books, RISC against CISC says that RISC gives <mark class="t" data-why="This is true against CISC. When EPIC is also in the question, the compiler answer belongs to EPIC.">more work to the compiler</mark>, because simple instructions must be combined. When EPIC joins the comparison, RISC and CISC go together: both use complex hardware, such as microcode or out-of-order execution, to schedule at run time. EPIC moves that job to the compiler. Read which machines the question compares.</div>
 <p>The labels describe the design, not a speed ranking. A RISC instruction can take several cycles, and an x86 chip can split its instructions into simple internal steps.</p>`
     },
     {
       id: "overlap", title: "Which operations can overlap",
       html: `
-<p>Two operations can run at the same time if <mark class="k">neither one needs the other's result</mark>. If one needs a result that is not ready, there is a <mark class="k">dependence</mark>, and it must wait.</p>
+<p><mark class="s" data-why="What the rule is about.">Two operations</mark> can <mark class="p" data-why="This is called overlap or parallel work.">run at the same time</mark> if <mark class="u" data-why="The test to use on any pair. If this is true, they can overlap.">neither one needs the other's result</mark>. If one needs a result that is not ready, there is a <mark class="s" data-why="The name for one operation that needs the result of another.">dependence</mark>, and it must wait.</p>
 <pre>1  A = B + C
 2  D = E - F
 3  G = A + D</pre>
 <ol>
 <li>Write what each statement produces: 1 makes A, 2 makes D, 3 makes G.</li>
 <li>Look for those names on the right side of later statements. Statement 3 reads A and D.</li>
-<li>So <mark class="n">1 and 2</mark> can overlap. Statement 3 waits for both.</li>
+<li>So <mark class="n" data-why="Neither reads what the other produces.">1 and 2</mark> can overlap. Statement 3 waits for both.</li>
 </ol>
-<div class="note calc"><b>Count the time.</b> If each operation takes one step, the order 1, 2, 3 takes 3 steps. With overlap it takes <mark class="n">2</mark>: first 1 and 2 together, then 3.</div>
+<div class="note calc"><b>Count the time.</b> If each operation takes one step, the order 1, 2, 3 takes 3 steps. With overlap it takes <mark class="n" data-why="One step for the pair, one step for statement 3.">2</mark>: first 1 and 2 together, then 3.</div>
 <h3>Two cases that confuse people</h3>
 <ul>
-<li><strong>Shared input.</strong> P = A + B and Q = A − C both read A. Reading does not change A, so they <mark class="t">can overlap</mark>.</li>
+<li><strong>Shared input.</strong> P = A + B and Q = A − C both read A. Reading does not change A, so they <mark class="t" data-why="Sharing an input looks like a conflict. Reading does not change A, so both can run.">can overlap</mark>.</li>
 <li><strong>Chain.</strong> P = A + B, Q = P + C, R = Q + D. R never mentions P, but it needs Q and Q needs P. Nothing overlaps, so this takes 3 steps.</li>
 </ul>
 <p>An EPIC compiler writes this grouping into the program. Independent does not mean certain to overlap: the processor also needs a free execution unit for each operation, and the inputs must have arrived.</p>
@@ -163,39 +163,39 @@ CSC.topic({
       id: "cputime", title: "CPU time and the exam twists",
       html: `
 <p>To compare two processors, run the same work on both and compare the time. Three factors decide it.</p>
-<div class="note calc"><b>Formula.</b> CPU time = <mark class="n">instruction count × CPI ÷ clock rate</mark>. CPI is the <mark class="k">average cycles per instruction</mark>.</div>
+<div class="note calc"><b>Formula.</b> CPU time = <mark class="n" data-why="The formula to know. More of the first two is slower, a higher clock rate is faster.">instruction count × CPI ÷ clock rate</mark>. <mark class="s" data-why="The middle factor of the formula.">CPI</mark> is the <mark class="p" data-why="What CPI means. Lower is better.">average cycles per instruction</mark>.</div>
 <h3>Worked comparison</h3>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Processor</th><th scope="col">Instructions</th><th scope="col">CPI</th><th scope="col">Clock</th><th scope="col">Cycles</th><th scope="col">Time</th></tr></thead>
 <tbody>
 <tr><td>X</td><td>100 million</td><td>4</td><td>2 GHz</td><td>400 million</td><td>400 ÷ 2 = 200 ms</td></tr>
-<tr><td>Y</td><td>150 million</td><td>2</td><td>2 GHz</td><td>300 million</td><td>300 ÷ 2 = <mark class="n">150 ms</mark></td></tr>
+<tr><td>Y</td><td>150 million</td><td>2</td><td>2 GHz</td><td>300 million</td><td>300 ÷ 2 = <mark class="n" data-why="The faster one, although it runs more instructions.">150 ms</mark></td></tr>
 </tbody></table></div>
 <p>Y runs 50% more instructions and still wins. It is 200 ÷ 150 = 1.33 times faster. This is the usual RISC argument: more instructions, but fewer cycles for each.</p>
-<div class="note must"><b>Shortcut.</b> 1 GHz is 1 million cycles in one millisecond. So <mark class="n">million cycles ÷ GHz = milliseconds</mark>.</div>
+<div class="note must"><b>Shortcut.</b> 1 GHz is 1 million cycles in one millisecond. So <mark class="n" data-why="Saves you from writing all the zeros.">million cycles ÷ GHz = milliseconds</mark>.</div>
 <p>A program with fewer instructions can still be slower. Two reasons: a higher average CPI, or a lower clock rate. A load that misses in the cache, for example, takes many extra cycles and raises the average.</p>
 <h3>How the exam twists this topic</h3>
 <ul>
 <li>A true fact about the wrong machine. "Memory cannot be used by arithmetic" is true for load-store and false for an accumulator.</li>
-<li>Swapped lengths. The style with variable-length instructions is <mark class="t">CISC</mark>. RISC is usually fixed.</li>
+<li>Swapped lengths. The style with variable-length instructions is <mark class="t" data-why="A common swap in the choices. Variable length belongs to CISC, not RISC.">CISC</mark>. RISC is usually fixed.</li>
 <li>Absolute words. "Zero traffic", "no compiler needed" and "removes the control unit" are signs of a wrong choice.</li>
-<li>Faster clock presented as a faster computer. Without instruction count and CPI, <mark class="t">the clock alone proves nothing</mark>.</li>
+<li>Faster clock presented as a faster computer. Without instruction count and CPI, <mark class="t" data-why="A faster clock can still lose if the CPI or the instruction count is higher.">the clock alone proves nothing</mark>.</li>
 </ul>`
     }
   ],
   cheat: [
-    "ISA = <b>the interface (contract) between hardware and software</b>. It says what, the microarchitecture says how.",
-    "In the ISA: instructions and formats, data types, registers, addressing modes, control flow. Not in it: <b>disk, cache size, clock, pipeline depth</b>.",
-    "<b>Opcode</b> = operation bits. <b>Operand</b> = data, register or address. <b>Mnemonic</b> = readable name of an opcode.",
-    "MARIE word 1123 hex = opcode 1 (Load) + address 123. Fields: 4 + 12 = 16 bits.",
-    "Cycle, short: <b>fetch, decode, execute, store</b>. Handout: fetch instruction, decode, fetch operand, execute, save result, select next.",
-    "Stack: 0 operands named. Accumulator: <b>AC is implicit</b>. Register-memory: one operand may be in memory. Load-store: registers only.",
-    "C = A + B: <b>stack 4 instructions, accumulator 3, register-memory 3, load-store 4</b>. Data accesses: 3 on each.",
-    "Register-memory beats load-store on <b>instruction count and code density</b>.",
-    "General-purpose registers: fast, flexible, <b>less memory traffic</b>, easy for a <b>compiler</b> to allocate.",
-    "CISC <b>variable</b> length (x86). RISC usually <b>fixed</b> length (ARM, MIPS). EPIC <b>fixed 128-bit bundles</b> (Itanium): 3 × 41 + 5.",
-    "CISC and RISC schedule in <b>hardware</b>. EPIC schedules in the <b>compiler</b>.",
-    "CPU time = <b>instruction count × CPI ÷ clock rate</b>. Million cycles ÷ GHz = ms."
+    `<mark class="s" data-why="Instruction set architecture.">ISA</mark> = <mark class="p" data-why="The definition to choose.">the interface (contract) between hardware and software</mark>. It says <mark class="u" data-why="The ISA.">what</mark>, the microarchitecture says <mark class="u" data-why="The circuits.">how</mark>.`,
+    `<mark class="s" data-why="A program can see or name it.">In the ISA</mark>: instructions and formats, data types, registers, addressing modes, control flow. <mark class="s" data-why="It only changes speed, power or cost.">Not in it</mark>: <mark class="t" data-why="Real computer parts, so they look right in a list.">disk, cache size, clock, pipeline depth</mark>.`,
+    `<mark class="s" data-why="For the machine.">Opcode</mark> = <mark class="p" data-why="What to do.">operation bits</mark>. <mark class="s" data-why="Second part of the instruction.">Operand</mark> = <mark class="p" data-why="With what.">data, register or address</mark>. <mark class="s" data-why="For people.">Mnemonic</mark> = <mark class="p" data-why="Such as ADD.">readable name of an opcode</mark>.`,
+    `<mark class="s" data-why="A worked example.">MARIE word 1123 hex</mark> = <mark class="p" data-why="First digit, then the last three.">opcode 1 (Load) + address 123</mark>. Fields: <mark class="n" data-why="Opcode bits plus address bits.">4 + 12 = 16 bits</mark>.`,
+    `<mark class="s" data-why="The version in most books.">Cycle, short</mark>: <mark class="p" data-why="Learn the order.">fetch, decode, execute, store</mark>. <mark class="s" data-why="The version from class.">Handout</mark>: fetch instruction, decode, fetch operand, execute, save result, select next.`,
+    `<mark class="s" data-why="Type 1.">Stack</mark>: <mark class="u" data-why="Only this type has a bare ADD.">0 operands named</mark>. <mark class="s" data-why="Type 2, like MARIE.">Accumulator</mark>: <mark class="u" data-why="The instruction does not write it.">AC is implicit</mark>. <mark class="s" data-why="Type 3, like x86.">Register-memory</mark>: <mark class="u" data-why="Arithmetic can read memory.">one operand may be in memory</mark>. <mark class="s" data-why="Type 4, like ARM and MIPS.">Load-store</mark>: <mark class="u" data-why="Only load and store touch memory.">registers only</mark>.`,
+    `<mark class="s" data-why="The example for comparing machines.">C = A + B</mark>: <mark class="n" data-why="Stack and load-store move each value separately.">stack 4 instructions, accumulator 3, register-memory 3, load-store 4</mark>. Data accesses: <mark class="n" data-why="A, B and C are always in memory.">3 on each</mark>.`,
+    `<mark class="s" data-why="The x86 type.">Register-memory</mark> beats load-store on <mark class="u" data-why="Add reads memory by itself, so there is one instruction less.">instruction count and code density</mark>.`,
+    `<mark class="s" data-why="Registers without a special job.">General-purpose registers</mark>: fast, flexible, <mark class="u" data-why="A value can be used again without a memory read.">less memory traffic</mark>, easy for a <mark class="u" data-why="Any register can hold any variable.">compiler</mark> to allocate.`,
+    `<mark class="s" data-why="Complex.">CISC</mark> <mark class="u" data-why="The clue for CISC.">variable</mark> length (x86). <mark class="s" data-why="Reduced.">RISC</mark> usually <mark class="u" data-why="The clue for RISC.">fixed</mark> length (ARM, MIPS). <mark class="s" data-why="Explicitly parallel.">EPIC</mark> <mark class="u" data-why="The clue for EPIC.">fixed 128-bit bundles</mark> (Itanium): <mark class="n" data-why="Three instructions plus a template.">3 × 41 + 5</mark>.`,
+    `<mark class="s" data-why="On the same side here.">CISC and RISC</mark> schedule in <mark class="u" data-why="While the program runs.">hardware</mark>. <mark class="s" data-why="The different one.">EPIC</mark> schedules in <mark class="u" data-why="Before the program runs.">the compiler</mark>.`,
+    `<mark class="s" data-why="The fair way to compare two processors.">CPU time</mark> = <mark class="n" data-why="All three count. The clock alone proves nothing.">instruction count × CPI ÷ clock rate</mark>. <mark class="n" data-why="A shortcut that saves zeros.">Million cycles ÷ GHz = ms</mark>.`
   ],
   cards: [
     ["What is the role of an ISA?", "It is the interface between hardware and software. It defines what programs can ask the processor to do."],

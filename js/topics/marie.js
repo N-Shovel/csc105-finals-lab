@@ -20,34 +20,34 @@
 
     sections: [
       { id: "what", title: "What MARIE is", html: `
-<p>MARIE stands for <mark class="k">Machine Architecture that is Really Intuitive and Educational</mark>. It is a model computer from a textbook, not a chip you can buy. It has three parts that work together: a CPU, main memory, and input/output.</p>
-<p>MARIE is a <b>stored-program</b> computer. This means <mark class="k">instructions and data</mark> sit in the same memory. Nothing marks a word as "code" or "number". The CPU runs whatever word it is told to fetch.</p>
+<p><mark class="s" data-why="The machine this whole topic is about.">MARIE</mark> stands for <mark class="p" data-why="What the letters stand for. A question can ask for the full name.">Machine Architecture that is Really Intuitive and Educational</mark>. It is a <mark class="p" data-why="What MARIE is.">model computer from a textbook</mark>, <mark class="u" data-why="It exists only for learning. A choice that calls it a real processor is wrong.">not a chip you can buy</mark>. It has three parts that work together: a CPU, main memory, and input/output.</p>
+<p>MARIE is a <mark class="s" data-why="The type of computer MARIE is."><b>stored-program</b> computer</mark>. This means <mark class="p" data-why="What shares the memory. Both are only 16-bit words.">instructions and data</mark> <mark class="u" data-why="This is what stored-program means. It is the answer if a question asks for the definition.">sit in the same memory</mark>. Nothing marks a word as "code" or "number". The CPU runs whatever word it is told to fetch.</p>
 <h3>The sizes to memorise</h3>
 <div class="scroll"><table>
 <tr><th>Item</th><th>Size</th><th>Why</th></tr>
-<tr><td>Word, and also one instruction</td><td><mark class="n">16 bits</mark></td><td>One memory address holds one whole word (word-addressable).</td></tr>
-<tr><td>Address</td><td><mark class="n">12 bits</mark></td><td>The address field of an instruction is 12 bits.</td></tr>
-<tr><td>Memory</td><td><mark class="n">4,096 words</mark> (4K)</td><td>2<sup>12</sup> = 4,096, addresses 000 to FFF hex.</td></tr>
+<tr><td>Word, and also one instruction</td><td><mark class="n" data-why="Learn this first. An instruction is exactly one word, so both have the same size.">16 bits</mark></td><td>One memory address holds one whole word (word-addressable).</td></tr>
+<tr><td>Address</td><td><mark class="n" data-why="This number decides how much memory MARIE can reach.">12 bits</mark></td><td>The address field of an instruction is 12 bits.</td></tr>
+<tr><td>Memory</td><td><mark class="n" data-why="2 to the power 12. It comes from the address bits, not from the word size.">4,096 words</mark> (4K)</td><td>2<sup>12</sup> = 4,096, addresses 000 to FFF hex.</td></tr>
 <tr><td>Signed data range</td><td>-32,768 to 32,767</td><td>16-bit two's complement.</td></tr>
 </table></div>
 <div class="note calc"><b>Worked example.</b> How many bytes is the memory? 4,096 words &times; 2 bytes per word = 8,192 bytes. But MARIE counts in words, so the number of addresses is still 4,096.</div>
-<div class="note trap"><b>Trap.</b> The number of locations comes from the 12 address bits, not from the word size. The answer 2<sup>16</sup> = 65,536 is <mark class="t">the wrong power</mark>, because 4 of the 16 bits are the opcode.</div>` },
+<div class="note trap"><b>Trap.</b> The number of locations comes from the 12 address bits, not from the word size. The answer 2<sup>16</sup> = 65,536 is <mark class="t" data-why="It uses all 16 bits, but 4 of them are the opcode. Only 12 are left for the address.">the wrong power</mark>, because 4 of the 16 bits are the opcode.</div>` },
 
       { id: "registers", title: "Registers and the bus", html: `
-<p>A <b>register</b> is a small, fast storage place inside the CPU. MARIE has seven, and each one has one job.</p>
+<p>A <mark class="s" data-why="The term being defined."><b>register</b></mark> is a <mark class="p" data-why="What it is.">small, fast storage place</mark> <mark class="u" data-why="Main memory is outside the CPU. That is the difference.">inside the CPU</mark>. MARIE has seven, and each one has one job.</p>
 <div class="scroll"><table>
 <tr><th>Register</th><th>Bits</th><th>What it holds</th></tr>
-<tr><td>AC, accumulator</td><td>16</td><td>The <mark class="k">working value</mark>: operands and results of arithmetic.</td></tr>
-<tr><td>PC, program counter</td><td>12</td><td>The <mark class="k">address of the next instruction</mark>.</td></tr>
-<tr><td>IR, instruction register</td><td>16</td><td>The <mark class="k">instruction being decoded and executed now</mark>.</td></tr>
-<tr><td>MAR, memory address register</td><td>12</td><td>The <mark class="k">address</mark> memory is asked to read or write.</td></tr>
-<tr><td>MBR, memory buffer register</td><td>16</td><td>The <mark class="k">word</mark> that was just read, or is about to be written.</td></tr>
+<tr><td><mark class="s" data-why="The register that arithmetic uses.">AC</mark>, accumulator</td><td>16</td><td>The <mark class="p" data-why="What AC holds. Almost every instruction reads it or changes it.">working value</mark>: operands and results of arithmetic.</td></tr>
+<tr><td><mark class="s" data-why="Its name says it: it counts through the program.">PC</mark>, program counter</td><td>12</td><td>The <mark class="p" data-why="What PC holds. The clue word is next.">address of the next instruction</mark>.</td></tr>
+<tr><td><mark class="s" data-why="It holds an instruction, not an address.">IR</mark>, instruction register</td><td>16</td><td>The <mark class="p" data-why="What IR holds. The clue word is now.">instruction being decoded and executed now</mark>.</td></tr>
+<tr><td><mark class="s" data-why="A for address.">MAR</mark>, memory address register</td><td>12</td><td>The <mark class="p" data-why="What MAR holds: a place, never a value.">address</mark> memory is asked to read or write.</td></tr>
+<tr><td><mark class="s" data-why="B for buffer: the value waits here.">MBR</mark>, memory buffer register</td><td>16</td><td>The <mark class="p" data-why="What MBR holds: a value on its way in or out of memory.">word</mark> that was just read, or is about to be written.</td></tr>
 <tr><td>InREG and OutREG</td><td>8</td><td>A value coming from the keyboard, or going to the display.</td></tr>
 </table></div>
 <p>Look at the sizes. PC and MAR hold addresses, so they need only 12 bits. AC, IR and MBR hold whole words, so they need 16.</p>
-<div class="note trap"><b>Trap: PC or IR?</b> PC has <i>where</i> the next instruction is. IR has <i>what</i> the current instruction is. The same pair exists for memory: MAR is <mark class="t">where</mark>, MBR is <mark class="t">what</mark>.</div>
+<div class="note trap"><b>Trap: PC or IR?</b> PC has <i>where</i> the next instruction is. IR has <i>what</i> the current instruction is. The same pair exists for memory: MAR is <mark class="t" data-why="MAR and MBR are easy to swap. MAR is only the location.">where</mark>, MBR is <mark class="t" data-why="MBR is the content found at that location.">what</mark>.</div>
 <h3>One bus joins everything</h3>
-<p>Data moves between units on one shared <mark class="n">16-bit</mark> bus. Each unit has a connection number, and only one transfer can use the bus at a time.</p>
+<p>Data moves between units on one shared <mark class="n" data-why="As wide as one word, so a whole word moves at once.">16-bit</mark> bus. Each unit has a connection number, and only <mark class="u" data-why="This limit is why the fetch needs several steps.">one transfer can use the bus at a time</mark>.</p>
 ${datapath}
 <p>There are also short private paths. MAR drives the memory address lines directly. MBR connects straight to AC and to the ALU (arithmetic logic unit), so an addition does not need the bus twice.</p>
 <p class="soft">The handout model draws InREG and OutREG as 8 bits. Simulators show the full 16-bit value, so -2 appears as FFFE.</p>` },
@@ -55,11 +55,11 @@ ${datapath}
       { id: "cycle", title: "Fetch, decode, execute", html: `
 <p>MARIE repeats the same cycle for every instruction until it meets Halt. We write each small transfer with an arrow. The arrow points to the place that changes.</p>
 <ol>
-<li><b>Fetch.</b> <code>MAR &larr; PC</code>, then <code>MBR &larr; M[MAR]</code>, then <code>IR &larr; MBR</code>. The path is <mark class="k">PC, MAR, memory, MBR, IR</mark>. Then <mark class="n">PC &larr; PC + 1</mark>.</li>
-<li><b>Decode.</b> The control unit looks at the top 4 bits of IR to find the operation.</li>
-<li><b>Execute.</b> The transfers of that instruction happen. They may read memory again to get an operand.</li>
+<li><mark class="s" data-why="Step 1 of the cycle."><b>Fetch.</b></mark> <code>MAR &larr; PC</code>, then <code>MBR &larr; M[MAR]</code>, then <code>IR &larr; MBR</code>. The path is <mark class="p" data-why="The order of the fetch. Questions ask for this exact path, and MBR is the step people forget.">PC, MAR, memory, MBR, IR</mark>. Then <mark class="n" data-why="PC moves on during the fetch, so it already points to the next instruction.">PC &larr; PC + 1</mark>.</li>
+<li><mark class="s" data-why="Step 2 of the cycle."><b>Decode.</b></mark> The control unit <mark class="p" data-why="Those 4 bits are the opcode.">looks at the top 4 bits of IR</mark> to find the operation.</li>
+<li><mark class="s" data-why="Step 3 of the cycle."><b>Execute.</b></mark> <mark class="p" data-why="This part is different for every instruction. Fetch is always the same.">The transfers of that instruction happen</mark>. They may read memory again to get an operand.</li>
 </ol>
-<p>PC moves on <mark class="t">during the fetch, before the instruction executes</mark>. This explains two things later: JnS saves the address <i>after</i> the call, and a skip adds just one more to PC.</p>
+<p>PC moves on <mark class="t" data-why="Many think PC changes after the execution. It changes before, and that explains how JnS and skips work.">during the fetch, before the instruction executes</mark>. This explains two things later: JnS saves the address <i>after</i> the call, and a skip adds just one more to PC.</p>
 <h3>Worked example: Load 106 stored at address 100</h3>
 <p>The word at 100 is <code>1106</code>. The word at 106 is <code>000A</code>, which is 10.</p>
 <div class="scroll"><table>
@@ -72,22 +72,22 @@ ${datapath}
 <tr><td><code>MBR &larr; M[MAR]</code></td><td>101</td><td>106</td><td><b>000A</b></td><td>1106</td><td></td></tr>
 <tr><td><code>AC &larr; MBR</code></td><td>101</td><td>106</td><td>000A</td><td>1106</td><td><b>000A</b></td></tr>
 </table></div>
-<p>So Load reads memory twice in total: once for the instruction and <mark class="n">once</mark> for the operand. The textbook shortens the fetch to <code>IR &larr; M[MAR]</code>, but the class path through MBR is the one to answer with.</p>` },
+<p>So Load reads memory twice in total: once for the instruction and <mark class="n" data-why="Load reads its operand once. LoadI needs two reads.">once</mark> for the operand. The textbook shortens the fetch to <code>IR &larr; M[MAR]</code>, but the class path through MBR is the one to answer with.</p>` },
 
       { id: "instructions", title: "Instruction format and the opcode table", html: `
-<p>Every instruction is one 16-bit word. Bits 15 to 12 are the <mark class="k">opcode</mark>, which says what to do. Bits 11 to 0 are the <mark class="k">address field</mark>, which says where. One hex digit is 4 bits, so you can read a word quickly: <mark class="n">first digit = opcode, last three digits = address</mark>.</p>
+<p>Every instruction is one 16-bit word. Bits 15 to 12 are the <mark class="s" data-why="The first field of every instruction.">opcode</mark>, which says <mark class="p" data-why="The opcode's job.">what to do</mark>. Bits 11 to 0 are the <mark class="s" data-why="The second field of every instruction.">address field</mark>, which says <mark class="p" data-why="The address field's job.">where</mark>. One hex digit is 4 bits, so you can read a word quickly: <mark class="n" data-why="The fast way to decode a word, because one hex digit is 4 bits.">first digit = opcode, last three digits = address</mark>.</p>
 <div class="note calc"><b>Worked example.</b> Decode <code>3120</code>. Opcode 3 is Add. The address is 120 hex. So AC becomes AC + M[120]. To encode Store 106, put 2 in front of 106: <code>2106</code>.</div>
 <div class="scroll"><table>
 <tr><th>Hex</th><th>Instruction</th><th>Effect</th><th>Changes</th></tr>
 <tr><td>0</td><td>JnS X</td><td>M[X] &larr; return address, then go to X + 1</td><td>memory, PC, AC</td></tr>
-<tr><td><mark class="n">1</mark></td><td>Load X</td><td>AC &larr; M[X]</td><td>AC</td></tr>
-<tr><td><mark class="n">2</mark></td><td>Store X</td><td>M[X] &larr; AC</td><td>memory</td></tr>
+<tr><td><mark class="n" data-why="Opcode of Load. The one you decode most often.">1</mark></td><td>Load X</td><td>AC &larr; M[X]</td><td>AC</td></tr>
+<tr><td><mark class="n" data-why="Opcode of Store. Do not swap it with Load.">2</mark></td><td>Store X</td><td>M[X] &larr; AC</td><td>memory</td></tr>
 <tr><td>3</td><td>Add X</td><td>AC &larr; AC + M[X]</td><td>AC</td></tr>
 <tr><td>4</td><td>Subt X</td><td>AC &larr; AC - M[X]</td><td>AC</td></tr>
 <tr><td>5</td><td>Input</td><td>AC &larr; typed value</td><td>AC</td></tr>
 <tr><td>6</td><td>Output</td><td>display &larr; AC</td><td>display only</td></tr>
 <tr><td>7</td><td>Halt</td><td>Stop the program</td><td>nothing</td></tr>
-<tr><td><mark class="n">8</mark></td><td>Skipcond C</td><td>Skip the next instruction if the test on AC is true</td><td>PC, maybe</td></tr>
+<tr><td><mark class="n" data-why="Opcode of Skipcond, the only instruction that makes a decision.">8</mark></td><td>Skipcond C</td><td>Skip the next instruction if the test on AC is true</td><td>PC, maybe</td></tr>
 <tr><td>9</td><td>Jump X</td><td>PC &larr; X</td><td>PC</td></tr>
 <tr><td>A</td><td>Clear</td><td>AC &larr; 0</td><td>AC</td></tr>
 <tr><td>B</td><td>AddI X</td><td>AC &larr; AC + M[M[X]]</td><td>AC</td></tr>
@@ -95,15 +95,15 @@ ${datapath}
 <tr><td>D</td><td>LoadI X</td><td>AC &larr; M[M[X]]</td><td>AC</td></tr>
 </table></div>
 <p>The textbook also has StoreI (opcode E), which stores through a pointer. It is not in the class handout.</p>
-<div class="note trap"><b>Trap: there is no I bit in MARIE.</b> The lecture video shows an instruction format with a separate "I bit" that turns indirect addressing on. That picture belongs to a different textbook computer. MARIE has <mark class="t">a 4-bit opcode and no I bit</mark>. It uses separate opcodes for indirect work: Add is 3 but AddI is B, Load is 1 but LoadI is D, Jump is 9 but JumpI is C.</div>
-<p>A <b>mnemonic</b> is the short name, such as Load. The assembler turns each mnemonic line into exactly one machine word.</p>` },
+<div class="note trap"><b>Trap: there is no I bit in MARIE.</b> The lecture video shows an instruction format with a separate "I bit" that turns indirect addressing on. That picture belongs to a different textbook computer. MARIE has <mark class="t" data-why="The lecture video shows an I bit, but that picture belongs to a different computer.">a 4-bit opcode and no I bit</mark>. It uses separate opcodes for indirect work: Add is 3 but AddI is B, Load is 1 but LoadI is D, Jump is 9 but JumpI is C.</div>
+<p>A <mark class="s" data-why="The term being defined."><b>mnemonic</b></mark> is <mark class="p" data-why="People read it. The CPU reads the opcode.">the short name</mark>, such as Load. The assembler turns each mnemonic line into exactly one machine word.</p>` },
 
       { id: "trace", title: "Tracing a program line by line", lab: "marie-sim", html: `
 <p>Make a table with one column for AC and one for each variable. Fill in one row per instruction. Change <b>only</b> what the instruction changes, and copy the rest down.</p>
 <ul>
-<li>Load, Add, Subt, Input: only <mark class="k">AC</mark> changes.</li>
-<li>Store: only <mark class="k">memory</mark> changes. AC keeps its value.</li>
-<li>Output, Skipcond, Halt: <mark class="k">AC and memory stay the same</mark>.</li>
+<li><mark class="s" data-why="The group that changes AC.">Load, Add, Subt, Input</mark>: only <mark class="u" data-why="The only thing these four can change. The variable in memory stays the same.">AC</mark> changes.</li>
+<li><mark class="s" data-why="The one instruction here that changes a variable.">Store</mark>: only <mark class="u" data-why="Store works in the opposite direction: from AC to memory.">memory</mark> changes. AC <mark class="u" data-why="Many people set AC to 0 after a Store. That is wrong.">keeps its value</mark>.</li>
+<li><mark class="s" data-why="The group that changes no values.">Output, Skipcond, Halt</mark>: <mark class="u" data-why="These three change no values, so copy the row above in your table.">AC and memory stay the same</mark>.</li>
 </ul>
 <h3>Problem-set trace (I-11 to I-20)</h3>
 <p>Start with AC = 10, x = 2, y = 10, z = 0. The input is -2.</p>
@@ -119,17 +119,17 @@ ${datapath}
 <tr><td>8</td><td>Skipcond 000</td><td>-2</td><td>2</td><td>2</td><td>-2</td><td>AC &lt; 0 is true, so only PC changes.</td></tr>
 <tr><td>9</td><td>Halt</td><td>-2</td><td>2</td><td>2</td><td>-2</td><td>No values change.</td></tr>
 </table></div>
-<div class="note trap"><b>What really happens at lines 8 and 9.</b> AC is -2, so Skipcond 000 is true and <mark class="t">the Halt on line 9 is skipped</mark>. The examiner asks only for AC, x, y and z, and neither line changes them, so the answer is the same for both: AC = -2, x = 2, y = 2, z = -2. On a real MARIE the CPU would continue past line 9 and run the data words as instructions. Load this program in the simulator below and watch it. A second Halt after line 9 repairs it.</div>
+<div class="note trap"><b>What really happens at lines 8 and 9.</b> AC is -2, so Skipcond 000 is true and <mark class="t" data-why="On a real MARIE this Halt never runs. The item asks only for values, so the answer is still the same.">the Halt on line 9 is skipped</mark>. The examiner asks only for AC, x, y and z, and neither line changes them, so the answer is the same for both: AC = -2, x = 2, y = 2, z = -2. On a real MARIE the CPU would continue past line 9 and run the data words as instructions. Load this program in the simulator below and watch it. A second Halt after line 9 repairs it.</div>
 <h3>A + B - C (I-26)</h3>
-<p>With A = 10, B = 5, C = 3: Load A gives 10, Add B gives <mark class="n">15</mark>, Subt C gives <mark class="n">12</mark>, Store D writes 12. At the end AC = 12 and D = 12, because Store <mark class="t">copies</mark> the value and does not empty AC.</p>` },
+<p>With A = 10, B = 5, C = 3: Load A gives 10, Add B gives <mark class="n" data-why="10 + 5. This is a middle value of AC.">15</mark>, Subt C gives <mark class="n" data-why="15 − 3. This is the final value.">12</mark>, Store D writes 12. At the end AC = 12 and D = 12, because Store <mark class="t" data-why="Storing does not empty AC, so AC and D are equal at the end.">copies</mark> the value and does not empty AC.</p>` },
 
       { id: "branch", title: "Skipcond, Jump and loops", html: `
-<p>Without a branch, instructions run in order. <code>Jump X</code> always goes to X. <code>Skipcond</code> makes a decision: it tests AC, and if the test is true it skips <mark class="n">one</mark> instruction, the next one. If the test is false, the next instruction runs as usual.</p>
+<p>Without a branch, instructions run in order. <mark class="s" data-why="The branch without a condition."><code>Jump X</code></mark> <mark class="p" data-why="Always is the clue. Jump tests nothing.">always goes to X</mark>. <mark class="s" data-why="The branch with a condition."><code>Skipcond</code></mark> <mark class="p" data-why="What it does.">makes a decision</mark>: it <mark class="u" data-why="It can test only AC. To compare two values, subtract first.">tests AC</mark>, and if the test is true it skips <mark class="n" data-why="It skips exactly one instruction, never more.">one</mark> instruction, the next one. If the test is false, the next instruction runs as usual.</p>
 <div class="scroll"><table>
 <tr><th>Written as</th><th>Bits 11 and 10</th><th>Skips when</th></tr>
-<tr><td>Skipcond 000</td><td>00</td><td><mark class="n">AC &lt; 0</mark></td></tr>
-<tr><td>Skipcond 400</td><td>01</td><td><mark class="n">AC = 0</mark></td></tr>
-<tr><td>Skipcond 800</td><td>10</td><td><mark class="n">AC &gt; 0</mark></td></tr>
+<tr><td>Skipcond 000</td><td>00</td><td><mark class="n" data-why="000 tests for a negative value.">AC &lt; 0</mark></td></tr>
+<tr><td>Skipcond 400</td><td>01</td><td><mark class="n" data-why="400 tests for zero. It is the usual way to end a loop.">AC = 0</mark></td></tr>
+<tr><td>Skipcond 800</td><td>10</td><td><mark class="n" data-why="800 tests for a positive value.">AC &gt; 0</mark></td></tr>
 </table></div>
 <div class="note trap"><b>Trap: 01, 400 and 0100.</b> The CPU checks only two bits, 11 and 10. For "AC = 0" they are 01. Write the full 12-bit field: 0100 0000 0000. In hex that is 400. So 01, 400 and "0100" (just the first hex digit in binary) all describe the same test. The problem set calls 400 "0100 in binary": it shows only the first digit.</div>
 <h3>The loop pattern</h3>
@@ -142,7 +142,7 @@ ${datapath}
       Halt
 N,    DEC 3
 One,  DEC 1</pre>
-<p>Skipcond says when to <b>leave</b>. The Jump after it says where to go if we are not finished. This program prints 3, 2, 1. A real loop needs two things: <mark class="k">a jump back to the top</mark> and <mark class="k">a value that changes and is stored</mark>.</p>
+<p>Skipcond says when to <b>leave</b>. The Jump after it says where to go if we are not finished. This program prints 3, 2, 1. A real loop needs two things: <mark class="u" data-why="Without it the code runs once and is not a loop.">a jump back to the top</mark> and <mark class="u" data-why="Without it the test never becomes true and the loop never ends.">a value that changes and is stored</mark>.</p>
 <h3>The problem-set loop that does not loop (I-27)</h3>
 <p>N = 3 and ONE = 1. Follow the branch, not the label name.</p>
 <ol>
@@ -152,48 +152,48 @@ One,  DEC 1</pre>
 <li>Jump DONE runs. It goes <b>forward</b>.</li>
 <li>DONE: Load X, Store N, Halt. The program ends at the second Halt.</li>
 </ol>
-<p>LOOP runs <mark class="n">1 time</mark>. No instruction ever jumps back to LOOP. The value 3 in N <mark class="t">looks like a loop count but is not one</mark>.</p>
+<p>LOOP runs <mark class="n" data-why="Nothing jumps back to LOOP, so it runs only once.">1 time</mark>. No instruction ever jumps back to LOOP. The value 3 in N <mark class="t" data-why="The label LOOP and the value 3 suggest three turns. Follow the jumps, not the names.">looks like a loop count but is not one</mark>.</p>
 <h3>Comparing two values</h3>
 <p>MARIE cannot compare X and Y directly. Subtract first, then test: <code>Load X</code>, <code>Subt Y</code>, <code>Skipcond 800</code> skips when X &gt; Y.</p>` },
 
       { id: "addressing", title: "Direct and indirect addressing", lab: "marie-direct-indirect", html: `
-<p><b>Direct</b> addressing: the address field gives <mark class="k">the address of the operand</mark>. One read gets the data. <b>Indirect</b> addressing: the address field gives the address of a <mark class="k">pointer</mark>, a word that holds another address. The CPU reads the pointer first, then reads the data.</p>
+<p><mark class="s" data-why="The simple mode."><b>Direct</b> addressing</mark>: the address field gives <mark class="p" data-why="With direct addressing, the field already points to the data.">the address of the operand</mark>. One read gets the data. <mark class="s" data-why="The mode with one more step."><b>Indirect</b> addressing</mark>: the address field gives the address of a <mark class="u" data-why="This is the difference: indirect has one more step before the data.">pointer</mark>, a word that <mark class="p" data-why="What a pointer is. It is not the data.">holds another address</mark>. The CPU reads the pointer first, then reads the data.</p>
 <div class="scroll"><table>
 <tr><th>Instruction</th><th>Operand reads</th><th>Result in AC</th></tr>
-<tr><td>Load 120</td><td><mark class="n">1</mark></td><td>the word in 120 itself</td></tr>
-<tr><td>LoadI 120</td><td><mark class="n">2</mark></td><td>the word at the address that is stored in 120</td></tr>
+<tr><td>Load 120</td><td><mark class="n" data-why="Go to 120 and take the word.">1</mark></td><td>the word in 120 itself</td></tr>
+<tr><td>LoadI 120</td><td><mark class="n" data-why="First read gets the pointer, second read gets the data.">2</mark></td><td>the word at the address that is stored in 120</td></tr>
 </table></div>
 <div class="note calc"><b>Worked example.</b> M[120] = 130 hex and M[130] = 42 decimal. <code>Load 120</code> puts 130 hex in AC. <code>LoadI 120</code> puts 42 in AC. If AC is 5, <code>AddI 120</code> gives 5 + 42 = 47.</div>
-<p>The mnemonics with the letter I at the end are indirect: <mark class="k">LoadI, AddI, JumpI</mark>. The fetch of the instruction is one more memory read, but it happens for every instruction, so we do not count it here.</p>
+<p>The mnemonics with the letter I at the end are indirect: <mark class="u" data-why="How to recognise indirect instructions: the letter I at the end.">LoadI, AddI, JumpI</mark>. The fetch of the instruction is one more memory read, but it happens for every instruction, so we do not count it here.</p>
 <h3>Why pointers: walking through an array</h3>
-<p>An array is a row of neighbouring words. Keep its first address in a variable, use LoadI, then add 1 to the pointer. In MARIE each element takes one address, so the step is <mark class="n">1</mark>. (In x86 a 4-byte element needs a step of 4, because x86 memory is counted in bytes.)</p>
+<p>An array is a row of neighbouring words. Keep its first address in a variable, use LoadI, then add 1 to the pointer. In MARIE each element takes one address, so the step is <mark class="n" data-why="One element is one word, and MARIE counts in words.">1</mark>. (In x86 a 4-byte element needs a step of 4, because x86 memory is counted in bytes.)</p>
 <div class="scroll"><table>
 <tr><th>Pointer</th><th>LoadI gives</th><th>Then</th></tr>
 <tr><td>112</td><td>10</td><td>Load pointer, Add One, Store pointer</td></tr>
 <tr><td>113</td><td>20</td><td>the same three lines</td></tr>
 <tr><td>114</td><td>30</td><td>Halt</td></tr>
 </table></div>
-<div class="note trap"><b>Trap.</b> After Add One the new address is only in AC. If you forget <mark class="t">Store</mark>, the pointer in memory does not move and LoadI reads the same element again.</div>
+<div class="note trap"><b>Trap.</b> After Add One the new address is only in AC. If you forget <mark class="t" data-why="AC has the new address, but memory still has the old one.">Store</mark>, the pointer in memory does not move and LoadI reads the same element again.</div>
 <h3>Subroutines: JnS and JumpI</h3>
-<p><code>JnS Double</code> saves the return address in the word labelled Double and starts at the word after it. The subroutine ends with <code>JumpI Double</code>, which puts the saved address back in PC. In the textbook's register transfers JnS also uses AC to work out X + 1, so <mark class="t">the caller's AC value is lost</mark>. Store it before the call.</p>` },
+<p><mark class="s" data-why="Jump and Store: the call instruction."><code>JnS Double</code></mark> <mark class="p" data-why="This is how the subroutine finds its way back.">saves the return address</mark> in the word labelled Double and starts at the word after it. The subroutine ends with <code>JumpI Double</code>, which puts the saved address back in PC. In the textbook's register transfers JnS also uses AC to work out X + 1, so <mark class="t" data-why="JnS uses AC for its own calculation, so save your value first.">the caller's AC value is lost</mark>. Store it before the call.</p>` },
 
       { id: "simulator", title: "Directives, files and the simulator", html: `
-<p>A <b>directive</b> is a message to the assembler. It is not an instruction and the CPU never runs it.</p>
+<p>A <mark class="s" data-why="The term being defined."><b>directive</b></mark> is <mark class="p" data-why="What it is.">a message to the assembler</mark>. It is <mark class="u" data-why="It has no opcode, so the CPU never runs it.">not an instruction</mark> and the CPU never runs it.</p>
 <div class="scroll"><table>
 <tr><th>Directive</th><th>Meaning</th></tr>
-<tr><td>ORG 100</td><td>Put the first word at address <mark class="n">100 hex</mark>. It must come first. Without it, the program starts at 000.</td></tr>
+<tr><td>ORG 100</td><td>Put the first word at address <mark class="n" data-why="ORG is read as hex, so this is 256 in decimal.">100 hex</mark>. It must come first. Without it, the program starts at 000.</td></tr>
 <tr><td>END</td><td>The source text ends here.</td></tr>
 <tr><td>DEC 10</td><td>Fill this word with the decimal value 10.</td></tr>
-<tr><td>HEX 10</td><td>Fill this word with hex 10, which is <mark class="n">16</mark> in decimal.</td></tr>
+<tr><td>HEX 10</td><td>Fill this word with hex 10, which is <mark class="n" data-why="10 in hex is 16 in decimal. DEC and HEX give different values for the same digits.">16</mark> in decimal.</td></tr>
 </table></div>
-<div class="note trap"><b>Trap: END is not Halt.</b> END speaks to the assembler. <mark class="t">Halt</mark> stops the CPU. Without Halt the CPU continues into the data words and treats them as instructions.</div>
-<p>A <b>label</b> is a name for an address, written with a comma after it: <code>Num1, DEC 10</code>. A comment starts with <code>/</code>. The assembler reads the source twice: first to list the labels (the <b>symbol table</b>), then to build the words.</p>
+<div class="note trap"><b>Trap: END is not Halt.</b> END speaks to the assembler. <mark class="t" data-why="END only tells the assembler that the text is over. The CPU never sees it.">Halt</mark> stops the CPU. Without Halt the CPU continues into the data words and treats them as instructions.</div>
+<p>A <mark class="s" data-why="The term being defined."><b>label</b></mark> is <mark class="p" data-why="What it is.">a name for an address</mark>, written <mark class="u" data-why="The comma is how you recognise a label in MARIE code.">with a comma after it</mark>: <code>Num1, DEC 10</code>. A comment starts with <code>/</code>. The assembler reads the source twice: first to list the labels (the <b>symbol table</b>), then to build the words.</p>
 <h3>From source to running program</h3>
 <ol>
-<li>File &gt; Edit opens the editor. Type the program and save it as <mark class="k">.mas</mark> (MARIE assembly source).</li>
-<li>Assemble &gt; Assemble current file. If there are no errors, it creates a <mark class="k">.mex</mark> file (MARIE executable).</li>
+<li>File &gt; Edit opens the editor. Type the program and save it as <mark class="u" data-why="The source file, the one you type. S stands for source.">.mas</mark> (MARIE assembly source).</li>
+<li>Assemble &gt; Assemble current file. If there are no errors, it creates a <mark class="u" data-why="The file the simulator loads. X stands for executable.">.mex</mark> file (MARIE executable).</li>
 <li>In the main window, File &gt; Load opens the .mex file. After every new assembly you must load again.</li>
-<li>Set the output format to <mark class="k">Dec</mark>. The default is ASCII, which shows a character and not your number.</li>
+<li>Set the output format to <mark class="u" data-why="With ASCII the output looks wrong even when the program is right.">Dec</mark>. The default is ASCII, which shows a character and not your number.</li>
 <li>Run executes everything. Step runs one instruction at a time. A breakpoint pauses at a chosen line. The symbol map lists every label with its address.</li>
 </ol>
 <div class="note calc"><b>Worked example from the video.</b> With <code>ORG 100</code> and the lines Load, Add, Store, Output, Halt, the code uses 100 to 104. So Num1 (DEC 10) is at 105, Num2 (DEC 5) at 106 and Sum at 107. The output is 15 in Dec and F in hex.</div>
@@ -201,18 +201,18 @@ One,  DEC 1</pre>
     ],
 
     cheat: [
-      "Word and instruction = <b>16 bits</b>. Address = <b>12 bits</b>. Memory = 2<sup>12</sup> = <b>4,096 words</b>, 000 to FFF.",
-      "<b>PC</b> = address of the next instruction. <b>IR</b> = the current instruction. MAR = address used. MBR = word moved. AC = working value.",
-      "Fetch path: <b>PC, MAR, memory, MBR, IR</b>. Then PC + 1.",
-      "Bus numbers: 0 memory, 1 MAR, 2 PC, 3 MBR, 4 AC, 5 InREG, 6 OutREG, 7 IR.",
-      "Opcodes: 0 JnS, 1 Load, 2 Store, 3 Add, 4 Subt, 5 Input, 6 Output, 7 Halt, <b>8 Skipcond</b>, 9 Jump, A Clear, B AddI, C JumpI, <b>D LoadI</b>.",
-      "Decode a word: first hex digit = opcode, last three = address. 3120 = Add 120.",
-      "Skipcond skips one instruction when: <b>000</b> AC &lt; 0, <b>400</b> AC = 0, <b>800</b> AC &gt; 0.",
-      "Store copies AC to memory. <b>AC does not change</b>. Add and Subt change AC, never the variable.",
-      "Output, Skipcond and Halt never change AC or memory.",
-      "Load X = <b>1</b> operand read. LoadI X = <b>2</b> reads: pointer, then data. No I bit in MARIE.",
-      "ORG is hex. DEC and HEX fill data words. END is for the assembler, Halt is for the CPU.",
-      "<b>.mas</b> = source you write. <b>.mex</b> = assembled file you load. Set output to Dec."
+      `<mark class="s" data-why="They have the same size.">Word and instruction</mark> = <mark class="n" data-why="One word holds one instruction.">16 bits</mark>. <mark class="s" data-why="The place, not the value.">Address</mark> = <mark class="n" data-why="16 minus 4 opcode bits.">12 bits</mark>. <mark class="s" data-why="Counted in words.">Memory</mark> = 2<sup>12</sup> = <mark class="n" data-why="From the 12 address bits.">4,096 words</mark>, 000 to FFF.`,
+      `<mark class="s" data-why="Program counter.">PC</mark> = <mark class="p" data-why="Clue: next.">address of the next instruction</mark>. <mark class="s" data-why="Instruction register.">IR</mark> = <mark class="p" data-why="Clue: now.">the current instruction</mark>. <mark class="s" data-why="A for address.">MAR</mark> = <mark class="p" data-why="Where.">address used</mark>. <mark class="s" data-why="B for buffer.">MBR</mark> = <mark class="p" data-why="What.">word moved</mark>. <mark class="s" data-why="Accumulator.">AC</mark> = <mark class="p" data-why="Arithmetic results go here.">working value</mark>.`,
+      `<mark class="s" data-why="The same for every instruction.">Fetch path</mark>: <mark class="p" data-why="Learn the order. MBR is the step people forget.">PC, MAR, memory, MBR, IR</mark>. Then <mark class="n" data-why="It happens during the fetch, before the execution.">PC + 1</mark>.`,
+      `<mark class="s" data-why="Each unit has one connection number.">Bus numbers</mark>: 0 memory, 1 MAR, 2 PC, 3 MBR, 4 AC, 5 InREG, 6 OutREG, 7 IR.`,
+      `<mark class="s" data-why="The first hex digit of a word.">Opcodes</mark>: 0 JnS, <mark class="n" data-why="The most common one to decode.">1 Load</mark>, <mark class="n" data-why="Do not swap it with Load.">2 Store</mark>, 3 Add, 4 Subt, 5 Input, 6 Output, 7 Halt, <mark class="n" data-why="The only one that makes a decision.">8 Skipcond</mark>, 9 Jump, A Clear, B AddI, C JumpI, <mark class="n" data-why="Load is 1. The indirect version has its own opcode.">D LoadI</mark>.`,
+      `<mark class="s" data-why="The quick method.">Decode a word</mark>: <mark class="p" data-why="One hex digit is 4 bits.">first hex digit = opcode, last three = address</mark>. 3120 = Add 120.`,
+      `<mark class="s" data-why="The decision instruction.">Skipcond</mark> <mark class="p" data-why="Exactly one, never more.">skips one instruction</mark> when: <mark class="n" data-why="Negative.">000</mark> AC &lt; 0, <mark class="n" data-why="Zero.">400</mark> AC = 0, <mark class="n" data-why="Positive.">800</mark> AC &gt; 0.`,
+      `<mark class="s" data-why="From AC to memory.">Store</mark> <mark class="p" data-why="It is a copy.">copies AC to memory</mark>. <mark class="t" data-why="Many people empty AC here.">AC does not change</mark>. <mark class="s" data-why="From memory to AC.">Add and Subt</mark> change AC, <mark class="u" data-why="The variable only changes with Store.">never the variable</mark>.`,
+      `<mark class="s" data-why="The group without effect on values.">Output, Skipcond and Halt</mark> <mark class="p" data-why="Copy the row above in your trace.">never change AC or memory</mark>.`,
+      `<mark class="s" data-why="Direct.">Load X</mark> = <mark class="n" data-why="Read the data.">1</mark> operand read. <mark class="s" data-why="Indirect.">LoadI X</mark> = <mark class="n" data-why="Read the pointer, then the data.">2</mark> reads: pointer, then data. <mark class="t" data-why="The video shows an I bit, but that is a different computer.">No I bit in MARIE</mark>.`,
+      `<mark class="s" data-why="Sets the start address.">ORG</mark> is <mark class="u" data-why="ORG 100 is 256 in decimal.">hex</mark>. DEC and HEX fill data words. <mark class="s" data-why="A directive.">END</mark> is for <mark class="u" data-why="The CPU never sees it.">the assembler</mark>, <mark class="s" data-why="An instruction.">Halt</mark> is for <mark class="u" data-why="Without it the CPU runs into the data.">the CPU</mark>.`,
+      `<mark class="s" data-why="S for source.">.mas</mark> = <mark class="p" data-why="You type this file.">source you write</mark>. <mark class="s" data-why="X for executable.">.mex</mark> = <mark class="p" data-why="The simulator runs this file.">assembled file you load</mark>. Set output to <mark class="u" data-why="The default, ASCII, shows a character.">Dec</mark>.`
     ],
 
     cards: [

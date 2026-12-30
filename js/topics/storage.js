@@ -4,38 +4,38 @@ CSC.topic({
   intro: "How a hard disk finds and reads data, and how several disks work together as one array. The exam asks for exact definitions (seek, rotational delay, access time) and for the minimum drives, capacity and failure limit of each RAID level.",
   sections: [
     { id: "disk-parts", title: "Inside a hard disk", html: `
-<p>A hard disk drive (HDD) is <mark class="k">secondary (external) memory</mark>. It keeps data when the power is off, because bits are stored as magnetic patterns. It is much larger and cheaper per byte than RAM, and much slower.</p>
+<p>A <mark class="s" data-why="The device this part describes.">hard disk drive (HDD)</mark> is <mark class="p" data-why="The class of memory a disk belongs to. Main memory is the primary one.">secondary (external) memory</mark>. It <mark class="p" data-why="What a disk does that RAM cannot.">keeps data when the power is off</mark>, because bits are stored as magnetic patterns. It is much larger and cheaper per byte than RAM, and much slower.</p>
 <div class="scroll"><table>
 <tr><th>Part</th><th>What it is</th></tr>
 <tr><td>Platter</td><td>A round, hard plate with a magnetic coating. A drive has one or more.</td></tr>
-<tr><td>Surface</td><td>One side of a platter. Each platter has <mark class="n">2</mark> surfaces.</td></tr>
+<tr><td>Surface</td><td>One side of a platter. Each platter has <mark class="n" data-why="Top and bottom. This is why 4 platters give 8 surfaces.">2</mark> surfaces.</td></tr>
 <tr><td>Spindle</td><td>The motor axis that holds all platters and turns them together at a fixed speed, given in RPM (turns per minute).</td></tr>
-<tr><td>Track</td><td>One <mark class="k">circle</mark> of data on one surface.</td></tr>
-<tr><td>Sector</td><td>A small piece of a track, often 512 bytes. It is the <mark class="k">smallest unit the disk reads or writes</mark>.</td></tr>
-<tr><td>Cylinder</td><td>The tracks at the <mark class="k">same distance from the center on every surface</mark>.</td></tr>
-<tr><td>Head</td><td>The small part that reads and writes. There is one head per surface.</td></tr>
+<tr><td><mark class="s" data-why="Part 1 of the usual question: track, sector or cylinder.">Track</mark></td><td>One <mark class="p" data-why="The shape of a track: one ring, on one surface.">circle</mark> of data on one surface.</td></tr>
+<tr><td><mark class="s" data-why="Part 2: a piece of a track.">Sector</mark></td><td>A small piece of a track, often 512 bytes. It is the <mark class="u" data-why="No smaller piece can be read. This separates a sector from a track.">smallest unit the disk reads or writes</mark>.</td></tr>
+<tr><td><mark class="s" data-why="Part 3: the same track on all surfaces.">Cylinder</mark></td><td>The tracks at the <mark class="u" data-why="The word every separates a cylinder from a track, which is on one surface only.">same distance from the center on every surface</mark>.</td></tr>
+<tr><td>Head</td><td>The small part that reads and writes. There is <mark class="u" data-why="So the number of heads equals the number of surfaces.">one head per surface</mark>.</td></tr>
 <tr><td>Arm</td><td>Moves the heads in and out across the tracks. All heads move together.</td></tr>
 </table></div>
 <p>Why do cylinders matter? All heads move together, so when one head is on track 50, every head is on track 50 of its own surface. The drive can read the whole cylinder without moving the arm again.</p>
-<div class="note trap"><b>Trap.</b> A track is on one surface. A cylinder goes through all surfaces. A drive with 4 platters has 8 surfaces, so one cylinder has <mark class="n">8</mark> tracks.</div>
+<div class="note trap"><b>Trap.</b> A track is on one surface. A cylinder goes through all surfaces. A drive with 4 platters has 8 surfaces, so one cylinder has <mark class="n" data-why="4 platters × 2 surfaces, with one track on each.">8</mark> tracks.</div>
 <h3>What Chapter 5 says about disks</h3>
-<p>The slides put the disk under <mark class="k">direct access</mark>: each block has its own address, the head jumps near it, and then it waits for the exact place. So the access time <mark class="t">depends on where the data is and where the head was before</mark>. RAM is random access: every address takes the same time. Tape is sequential access: you must pass everything before your data.</p>` },
+<p>The slides put the disk under <mark class="p" data-why="The access method of a disk: jump near, then wait.">direct access</mark>: each block has its own address, the head jumps near it, and then it waits for the exact place. So the access time <mark class="t" data-why="This is why a disk is not random access, although people often say so.">depends on where the data is and where the head was before</mark>. RAM is random access: every address takes the same time. Tape is sequential access: you must pass everything before your data.</p>` },
 
     { id: "access-time", title: "Seek, rotate, transfer: the access time", lab: "disk-access", html: `
 <p>Reading one sector has three steps, always in this order.</p>
 <ol>
-<li><b>Seek time:</b> the <mark class="k">arm moves the head to the right track</mark>.</li>
-<li><b>Rotational delay</b> (also called rotational latency): the head is on the right track and <mark class="k">waits for the target sector to turn under it</mark>.</li>
-<li><b>Transfer time:</b> the sector passes under the head and <mark class="k">the bits are read or written</mark>.</li>
+<li><mark class="s" data-why="Step 1 of every access."><b>Seek time:</b></mark> the <mark class="u" data-why="The clue for seek: the arm moves.">arm moves the head to the right track</mark>.</li>
+<li><mark class="s" data-why="Step 2 of every access."><b>Rotational delay</b></mark> (also called rotational latency): the head is on the right track and <mark class="u" data-why="The clue for rotational delay: the head is already there and waits.">waits for the target sector to turn under it</mark>.</li>
+<li><mark class="s" data-why="Step 3 of every access."><b>Transfer time:</b></mark> the sector passes under the head and <mark class="u" data-why="The clue for transfer: the bits move.">the bits are read or written</mark>.</li>
 </ol>
-<div class="note calc"><b>Formula.</b> Access time = <mark class="n">seek time + rotational delay + transfer time</mark></div>
+<div class="note calc"><b>Formula.</b> Access time = <mark class="n" data-why="All three parts. Leaving one out is a common wrong choice.">seek time + rotational delay + transfer time</mark></div>
 <h3>Average rotational delay</h3>
-<p>The best case is no wait. The worst case is almost a full turn. On average the disk waits <mark class="k">half a turn</mark>. There are 60,000 ms in a minute, so:</p>
-<div class="note calc"><b>Formula.</b> Average rotational delay = <mark class="n">60,000 / RPM / 2</mark> ms</div>
+<p>The best case is no wait. The worst case is almost a full turn. On average the disk waits <mark class="p" data-why="Between no wait and a full turn, so half on average.">half a turn</mark>. There are 60,000 ms in a minute, so:</p>
+<div class="note calc"><b>Formula.</b> Average rotational delay = <mark class="n" data-why="60,000 is the number of ms in a minute. The 2 is for half a turn.">60,000 / RPM / 2</mark> ms</div>
 <div class="scroll"><table>
 <tr><th>Speed</th><th>One full turn</th><th>Average rotational delay</th></tr>
 <tr><td>5400 RPM</td><td>11.11 ms</td><td>5.56 ms</td></tr>
-<tr><td>7200 RPM</td><td>8.33 ms</td><td><mark class="n">4.17 ms</mark></td></tr>
+<tr><td>7200 RPM</td><td>8.33 ms</td><td><mark class="n" data-why="The value to remember, because 7200 RPM is the usual example.">4.17 ms</mark></td></tr>
 <tr><td>10,000 RPM</td><td>6.00 ms</td><td>3.00 ms</td></tr>
 <tr><td>15,000 RPM</td><td>4.00 ms</td><td>2.00 ms</td></tr>
 </table></div>
@@ -52,45 +52,45 @@ CSC.topic({
 <li>Transfer: 4 / 100 = 0.04 ms.</li>
 <li>Access time: 9 + 4.17 + 0.04 = <b>13.21 ms</b>. Almost all of it is mechanical movement.</li>
 </ol>
-<div class="note trap"><b>Two definitions.</b> Some books, such as Stallings, use access time for <mark class="t">seek + rotational delay only</mark> and add transfer after that. The Chapter 5 formula works the same way: T<sub>N</sub> = T<sub>A</sub> + N/R, where N/R is the transfer. Problem-set item II-22 includes all three parts, so use all three on this exam unless a question says otherwise.</div>` },
+<div class="note trap"><b>Two definitions.</b> Some books, such as Stallings, use access time for <mark class="t" data-why="Two books, two meanings. The problem set includes transfer, so include it on this exam.">seek + rotational delay only</mark> and add transfer after that. The Chapter 5 formula works the same way: T<sub>N</sub> = T<sub>A</sub> + N/R, where N/R is the transfer. Problem-set item II-22 includes all three parts, so use all three on this exam unless a question says otherwise.</div>` },
 
     { id: "sequential-random", title: "Sequential, random, and SSD", html: `
-<p><b>Random access pattern:</b> many small requests in different places. Each one pays for a new seek and a new rotational delay. <b>Sequential access pattern:</b> one long run of neighboring sectors. The disk pays for <mark class="k">one seek and one rotational delay</mark>, then only transfers.</p>
+<p><mark class="s" data-why="One of a pair."><b>Random access pattern:</b></mark> <mark class="p" data-why="What it means. Slow on a hard disk.">many small requests in different places</mark>. Each one pays for a new seek and a new rotational delay. <mark class="s" data-why="The other one of the pair."><b>Sequential access pattern:</b></mark> <mark class="p" data-why="What it means. Fast on a hard disk.">one long run of neighboring sectors</mark>. The disk pays for <mark class="u" data-why="The movement is paid only once. This is why sequential reading is fast.">one seek and one rotational delay</mark>, then only transfers.</p>
 <p>Use the same disk as before (9 ms seek, 4.17 ms rotational delay, 100 MB/s).</p>
 <div class="scroll"><table>
 <tr><th>Work</th><th>Time</th><th>Real speed</th></tr>
-<tr><td>Read 4 KB at a random place</td><td>13.21 ms</td><td>0.004 MB / 0.01321 s = <mark class="n">0.3 MB/s</mark></td></tr>
+<tr><td>Read 4 KB at a random place</td><td>13.21 ms</td><td>0.004 MB / 0.01321 s = <mark class="n" data-why="Very slow, because almost all the time goes to movement.">0.3 MB/s</mark></td></tr>
 <tr><td>Read 100 MB in one run</td><td>13.17 + 1000 = 1013.17 ms</td><td>100 MB / 1.013 s = 98.7 MB/s</td></tr>
 </table></div>
-<p>The disk is the same, but the sequential job is about 300 times faster per byte. So on a hard disk, <mark class="k">avoid many small random requests</mark>.</p>
+<p>The disk is the same, but the sequential job is about 300 times faster per byte. So on a hard disk, <mark class="p" data-why="The practical advice that follows from the numbers.">avoid many small random requests</mark>.</p>
 <h3>HDD versus SSD</h3>
-<p>A solid-state drive (SSD) stores bits as charge in flash chips. It has <mark class="k">no moving parts</mark>, so it has <mark class="t">no seek time and no rotational delay</mark>.</p>
+<p>A <mark class="s" data-why="The device to compare with the hard disk.">solid-state drive (SSD)</mark> <mark class="p" data-why="How it keeps data: electric charge, not magnetism.">stores bits as charge in flash chips</mark>. It has <mark class="u" data-why="The fact that explains every other difference from a hard disk.">no moving parts</mark>, so it has <mark class="t" data-why="A question may give an SSD and ask for its seek time. Nothing moves, so there is none.">no seek time and no rotational delay</mark>.</p>
 <div class="scroll"><table>
 <tr><th></th><th>HDD</th><th>SSD</th></tr>
 <tr><td>Storage</td><td>Magnetic platters</td><td>Flash memory chips</td></tr>
 <tr><td>Random read</td><td>About 5 to 15 ms</td><td>Far below 1 ms</td></tr>
-<tr><td>Weak point</td><td>Mechanical wear, shock</td><td>Cells wear out after many <mark class="k">erase and write cycles</mark></td></tr>
+<tr><td>Weak point</td><td>Mechanical wear, shock</td><td>Cells wear out after many <mark class="u" data-why="The weak point of flash. A hard disk does not have this limit.">erase and write cycles</mark></td></tr>
 <tr><td>Cost per byte</td><td>Lower</td><td>Higher</td></tr>
 </table></div>
 <p>Both keep data without power. An SSD must erase a whole block before it can write a page in it again. That is why its writes are more complex than its reads.</p>` },
 
     { id: "raid-idea", title: "What RAID is for: striping, mirroring, parity", html: `
-<p>RAID means redundant array of independent disks (the first paper said "inexpensive"). Several physical disks look like <mark class="k">one logical disk</mark> to the operating system.</p>
-<p>There are two goals: <mark class="k">performance (speed)</mark> and <mark class="k">reliability (fault tolerance)</mark>. Fault tolerance means the system keeps working after a part fails.</p>
+<p><mark class="s" data-why="The term being defined.">RAID</mark> means <mark class="p" data-why="What the letters stand for. Redundant means it has extra copies.">redundant array of independent disks</mark> (the first paper said "inexpensive"). Several physical disks look like <mark class="p" data-why="What RAID does: many disks look like one.">one logical disk</mark> to the operating system.</p>
+<p>There are two goals: <mark class="p" data-why="Goal 1. Striping gives it.">performance (speed)</mark> and <mark class="p" data-why="Goal 2. Mirroring and parity give it.">reliability (fault tolerance)</mark>. Fault tolerance means the system keeps working after a part fails.</p>
 <h3>Three building blocks</h3>
 <ul>
-<li><b>Striping:</b> split the data into blocks and spread them over the drives, so many drives work at the same time. This gives speed. It gives <mark class="t">no protection by itself</mark>.</li>
-<li><b>Mirroring:</b> write a full copy of every block on another drive. Simple and safe, but it uses a lot of space.</li>
-<li><b>Parity:</b> store one extra block per stripe, calculated from the data blocks. It can rebuild one lost block and uses less space than a copy.</li>
+<li><mark class="s" data-why="Building block 1."><b>Striping:</b></mark> <mark class="p" data-why="What it does. The clue word is split.">split the data into blocks and spread them over the drives</mark>, so many drives work at the same time. This gives speed. It gives <mark class="t" data-why="Striping is part of safe levels too, so people think it protects. Alone it does not.">no protection by itself</mark>.</li>
+<li><mark class="s" data-why="Building block 2."><b>Mirroring:</b></mark> <mark class="p" data-why="What it does. The clue word is copy.">write a full copy of every block</mark> on another drive. Simple and safe, but it uses a lot of space.</li>
+<li><mark class="s" data-why="Building block 3."><b>Parity:</b></mark> <mark class="p" data-why="What it does. It needs less space than a copy.">store one extra block per stripe</mark>, <mark class="u" data-why="Parity is worked out, not copied. This is the difference from mirroring.">calculated from the data blocks</mark>. It can rebuild one lost block and uses less space than a copy.</li>
 </ul>
 <p>A <b>stripe</b> is one row of blocks, with one block on each drive.</p>
 <h3>Parity is XOR</h3>
-<p>XOR of a column of bits is <mark class="n">1 if the number of 1s is odd</mark>, and 0 if it is even. With the parity bit included, every column has an even number of 1s.</p>
+<p>XOR of a column of bits is <mark class="n" data-why="How to work out parity: count the 1s.">1 if the number of 1s is odd</mark>, and 0 if it is even. With the parity bit included, every column has an even number of 1s.</p>
 <pre>D0 = 1011
 D1 = 0110
 D2 = 1100
 P  = 0001      (D0 XOR D1 XOR D2)</pre>
-<p>Now the drive with D1 fails. XOR <mark class="k">all the blocks that are left, parity included</mark>:</p>
+<p>Now the drive with D1 fails. XOR <mark class="p" data-why="The recovery rule. Forgetting the parity block gives a wrong result.">all the blocks that are left, parity included</mark>:</p>
 <pre>D0 = 1011
 D2 = 1100
 P  = 0001
@@ -98,15 +98,15 @@ D1 = 0110      (the lost block is back)</pre>
 <div class="note must"><b>Why it works.</b> A value XORed with itself is 0. D0 and D2 are inside P, so they cancel, and only D1 is left. If two blocks are missing, one XOR equation is not enough.</div>` },
 
     { id: "raid-levels", title: "RAID 0, 1, 4, 5, 6 and 10", lab: "raid-lab", html: `
-<p>In the table, N is the number of drives and every drive has the same size. The number of the level is only a name. <mark class="t">A higher number does not mean a better level.</mark></p>
+<p>In the table, N is the number of drives and every drive has the same size. The number of the level is only a name. <mark class="t" data-why="The numbers are names, not a ranking.">A higher number does not mean a better level.</mark></p>
 <div class="scroll"><table>
 <tr><th>Level</th><th>Method</th><th>Min. drives</th><th>Usable drives</th><th>Failures it always survives</th></tr>
-<tr><td>RAID 0</td><td>Striping only</td><td>2</td><td>N (100%)</td><td><mark class="n">0</mark></td></tr>
-<tr><td>RAID 1</td><td>Mirroring</td><td>2</td><td><mark class="n">50%</mark> with two drives</td><td>1</td></tr>
-<tr><td>RAID 4</td><td>Striping, parity on one fixed drive</td><td>3</td><td>N &minus; 1</td><td>1</td></tr>
-<tr><td>RAID 5</td><td>Striping, parity spread over all drives</td><td><mark class="n">3</mark></td><td><mark class="n">N &minus; 1</mark></td><td>1</td></tr>
-<tr><td>RAID 6</td><td>Striping, two different parity blocks</td><td><mark class="n">4</mark></td><td>N &minus; 2</td><td><mark class="n">2</mark></td></tr>
-<tr><td>RAID 10</td><td>Striping over mirrored pairs</td><td>4</td><td>N / 2</td><td>1</td></tr>
+<tr><td><mark class="s" data-why="Speed only.">RAID 0</mark></td><td><mark class="u" data-why="Only is the key word: no protection.">Striping only</mark></td><td>2</td><td>N (100%)</td><td><mark class="n" data-why="No copy and no parity, so the first failure loses data.">0</mark></td></tr>
+<tr><td><mark class="s" data-why="The simple safe level.">RAID 1</mark></td><td><mark class="u" data-why="A full copy. Clue: same data on both drives.">Mirroring</mark></td><td>2</td><td><mark class="n" data-why="Every block is stored twice, so half the space is used for copies.">50%</mark> with two drives</td><td>1</td></tr>
+<tr><td><mark class="s" data-why="The level with a bottleneck.">RAID 4</mark></td><td>Striping, parity on <mark class="u" data-why="This separates it from RAID 5.">one fixed drive</mark></td><td>3</td><td>N &minus; 1</td><td>1</td></tr>
+<tr><td><mark class="s" data-why="The level asked most often.">RAID 5</mark></td><td>Striping, parity <mark class="u" data-why="This separates it from RAID 4. Clue: distributed parity.">spread over all drives</mark></td><td><mark class="n" data-why="Two drives for data and one drive's worth of parity is the smallest group that works.">3</mark></td><td><mark class="n" data-why="One drive's worth of space goes to parity.">N &minus; 1</mark></td><td>1</td></tr>
+<tr><td><mark class="s" data-why="RAID 5 with one more parity.">RAID 6</mark></td><td>Striping, <mark class="u" data-why="Clue: double parity.">two different parity blocks</mark></td><td><mark class="n" data-why="Two parity blocks and at least two data blocks in each stripe.">4</mark></td><td>N &minus; 2</td><td><mark class="n" data-why="Two parity blocks can rebuild two lost blocks.">2</mark></td></tr>
+<tr><td><mark class="s" data-why="RAID 1 and RAID 0 together.">RAID 10</mark></td><td><mark class="u" data-why="First mirror in pairs, then stripe over the pairs.">Striping over mirrored pairs</mark></td><td>4</td><td>N / 2</td><td>1</td></tr>
 </table></div>
 <h3>Example with 4 drives of 2 TB (8 TB raw)</h3>
 <p>RAID 0 gives 8 TB. RAID 5 gives 3 &times; 2 = 6 TB. RAID 6 gives 2 &times; 2 = 4 TB. RAID 10 also gives 4 TB.</p>
@@ -120,20 +120,20 @@ D1 = 0110      (the lost block is back)</pre>
 </table></div>
 <p>The parity moves to a different drive in each stripe. In RAID 4 it would stay on drive 3, and that drive would be busy in every write.</p>
 <h3>RAID 10 and luck</h3>
-<p>With 4 drives there are two pairs. If two drives fail in different pairs, the data is safe. If they are in the same pair, the data is lost. So RAID 10 always survives 1 failure, and survives up to N/2 failures only <mark class="t">if no pair loses both drives</mark>.</p>
+<p>With 4 drives there are two pairs. If two drives fail in different pairs, the data is safe. If they are in the same pair, the data is lost. So RAID 10 always survives 1 failure, and survives up to N/2 failures only <mark class="t" data-why="Two failures may be fine or fatal. It depends on which drives fail.">if no pair loses both drives</mark>.</p>
 <div class="note trap"><b>Trap.</b> RAID 5 minimum is 3 drives, not 4. Four drives is the usual minimum for RAID 6 and RAID 10. Some controllers let you create RAID 10 with 2 drives, which is really just RAID 1.</div>` },
 
     { id: "small-write", title: "Reads, writes and the small-write penalty", html: `
-<p>Reads are easy for every level: read from many drives at the same time. A mirror can read from <mark class="k">either copy</mark>. Writes are different, because the redundancy must be updated too.</p>
+<p>Reads are easy for every level: read from many drives at the same time. A mirror can read from <mark class="p" data-why="Both copies are the same, so two reads can run at once.">either copy</mark>. Writes are different, because the redundancy must be updated too.</p>
 <h3>Changing one block in RAID 5</h3>
 <p>When one data block changes, its parity block becomes wrong and must change too. The array does not need to read the whole stripe:</p>
 <ol>
 <li>Read the old data block.</li>
 <li>Read the old parity block.</li>
-<li>Calculate <mark class="n">new P = old P XOR old data XOR new data</mark>.</li>
+<li>Calculate <mark class="n" data-why="Taking the old data out and putting the new data in. XOR does both.">new P = old P XOR old data XOR new data</mark>.</li>
 <li>Write the new data block and the new parity block.</li>
 </ol>
-<p>So one small write costs <mark class="n">4 disk operations (2 reads and 2 writes)</mark>. This is the <mark class="k">small-write penalty</mark>.</p>
+<p>So one small write costs <mark class="n" data-why="Two blocks change, and each one is read and then written.">4 disk operations (2 reads and 2 writes)</mark>. This is the <mark class="s" data-why="The name of this cost. A question may describe the 4 operations and ask for it.">small-write penalty</mark>.</p>
 <pre>old D1 = 0110    new D1 = 1111    old P = 0001
 new P  = 0001 XOR 0110 XOR 1111 = 1000</pre>
 <p>Check with D0 = 1011 and D2 = 1100: 1011 XOR 1111 XOR 1100 = 1000. It matches.</p>
@@ -141,7 +141,7 @@ new P  = 0001 XOR 0110 XOR 1111 = 1000</pre>
 <tr><th>Level</th><th>Disk operations for one small write</th><th>Note</th></tr>
 <tr><td>RAID 0</td><td>1</td><td>Fastest, no protection</td></tr>
 <tr><td>RAID 1, RAID 10</td><td>2</td><td>One write per copy, at the same time</td></tr>
-<tr><td>RAID 4</td><td>4</td><td>Every write needs the <mark class="t">same parity drive</mark>, so it is a bottleneck</td></tr>
+<tr><td>RAID 4</td><td>4</td><td>Every write needs the <mark class="t" data-why="RAID 4 and RAID 5 both cost 4. The difference is where the parity is.">same parity drive</mark>, so it is a bottleneck</td></tr>
 <tr><td>RAID 5</td><td>4</td><td>Parity is spread, so writes to different stripes can overlap</td></tr>
 <tr><td>RAID 6</td><td>6</td><td>Two parity blocks to read and write</td></tr>
 </table></div>
@@ -149,25 +149,25 @@ new P  = 0001 XOR 0110 XOR 1111 = 1000</pre>
 <div class="note must"><b>How to choose.</b> Speed only: RAID 0. Many small random writes and safety: RAID 1 or RAID 10. Most space with one-failure safety: RAID 5. Large drives and long rebuilds: RAID 6.</div>` },
 
     { id: "mtbf", title: "MTBF, availability, and why RAID is not a backup", html: `
-<p>MTBF means mean time between failures: the average working time before a failure. It is an average over many drives, not a promise for one drive.</p>
+<p><mark class="s" data-why="The term being defined.">MTBF</mark> means <mark class="p" data-why="What the letters stand for.">mean time between failures</mark>: <mark class="u" data-why="Average is the key word. It is not a promise for one drive.">the average working time before a failure</mark>. It is an average over many drives, not a promise for one drive.</p>
 <h3>More drives, earlier first failure</h3>
 <p>If N drives fail independently, some drive in the group fails sooner than one drive alone.</p>
-<div class="note calc"><b>Formula.</b> Average time to the first drive failure = <mark class="n">MTBF of one drive / N</mark></div>
-<p>Example: one drive has 1,000,000 hours. With 10 drives, the first failure comes after about 1,000,000 / 10 = 100,000 hours. So adding drives <mark class="k">lowers</mark> the raw hardware MTBF of the array.</p>
+<div class="note calc"><b>Formula.</b> Average time to the first drive failure = <mark class="n" data-why="More drives, more chances that one fails.">MTBF of one drive / N</mark></div>
+<p>Example: one drive has 1,000,000 hours. With 10 drives, the first failure comes after about 1,000,000 / 10 = 100,000 hours. So adding drives <mark class="u" data-why="It surprises many people: adding drives makes the first failure come sooner.">lowers</mark> the raw hardware MTBF of the array.</p>
 <h3>Then why is RAID safer?</h3>
-<p>Because a drive failure is not the same as data loss. In a redundant level, the first failure only puts the array in <b>degraded mode</b>: it still works, and it rebuilds the lost drive on a new one. Data is lost only if <mark class="k">too many drives fail before the rebuild ends</mark>. That repair window is short, so data loss is rare.</p>
+<p>Because a drive failure is not the same as data loss. In a redundant level, the first failure only puts the array in <mark class="s" data-why="The name for an array with one failed drive."><b>degraded mode</b></mark>: <mark class="p" data-why="The array keeps running. It is not data loss.">it still works</mark>, and it rebuilds the lost drive on a new one. Data is lost only if <mark class="u" data-why="The only way a redundant array loses data.">too many drives fail before the rebuild ends</mark>. That repair window is short, so data loss is rare.</p>
 <p>The original RAID paper shows the size of this effect. It takes 100 disks of 30,000 hours each. Without redundancy, the array fails after about 30,000 / 100 = 300 hours, which is 12.5 days. With one check disk for every 10 data disks and a 1-hour repair, the time to data loss is about 820,000 hours.</p>
-<div class="note trap"><b>Two true facts, one question.</b> More drives give more hardware failures. Redundancy protects <mark class="t">availability of the data</mark>, not the hardware. RAID 0 has no redundancy, so there the first drive failure is also the data loss.</div>
+<div class="note trap"><b>Two true facts, one question.</b> More drives give more hardware failures. Redundancy protects <mark class="t" data-why="RAID does not make drives live longer. It keeps the data reachable when one dies.">availability of the data</mark>, not the hardware. RAID 0 has no redundancy, so there the first drive failure is also the data loss.</div>
 <h3>RAID is not a backup</h3>
-<p>RAID protects against a <mark class="k">drive failure</mark> only. If you delete a file, or malware encrypts it, or a program writes wrong data, the array copies that change to every mirror and parity block at once. Fire or theft takes all the drives together. A backup is a separate copy, kept somewhere else, from an earlier time.</p>` },
+<p>RAID protects against a <mark class="u" data-why="The only danger RAID covers. Deleting, malware and fire are not covered.">drive failure</mark> only. If you delete a file, or malware encrypts it, or a program writes wrong data, the array copies that change to every mirror and parity block at once. Fire or theft takes all the drives together. A backup is <mark class="p" data-why="What a backup is.">a separate copy</mark>, <mark class="u" data-why="RAID has neither: its copies are in the same place and always current.">kept somewhere else, from an earlier time</mark>.</p>` },
 
     { id: "exam-twists", title: "How the exam twists it", html: `
 <p>The questions on this topic are short. They test if you can separate words that look alike.</p>
 <div class="scroll"><table>
 <tr><th>If the question says</th><th>Think</th></tr>
-<tr><td>"moves to the right track"</td><td><mark class="k">Seek time</mark></td></tr>
-<tr><td>"already on the track, waits for the sector"</td><td><mark class="k">Rotational delay</mark></td></tr>
-<tr><td>"bits move to or from the disk"</td><td><mark class="k">Transfer time</mark></td></tr>
+<tr><td>"moves to the right track"</td><td><mark class="s" data-why="Clue: the arm moves.">Seek time</mark></td></tr>
+<tr><td>"already on the track, waits for the sector"</td><td><mark class="s" data-why="Clue: already on the track, waiting.">Rotational delay</mark></td></tr>
+<tr><td>"bits move to or from the disk"</td><td><mark class="s" data-why="Clue: bits move.">Transfer time</mark></td></tr>
 <tr><td>"total time for the request"</td><td>Access time</td></tr>
 <tr><td>"same data on both drives, 50%"</td><td>RAID 1</td></tr>
 <tr><td>"striping, no redundancy"</td><td>RAID 0</td></tr>
@@ -176,28 +176,28 @@ new P  = 0001 XOR 0110 XOR 1111 = 1000</pre>
 </table></div>
 <h3>Common wrong ideas</h3>
 <ul>
-<li>"RAID 0 is the safest because it is first." It is the <mark class="t">least safe</mark>: any one failure loses the data.</li>
-<li>"Rotational delay is a full turn." The <b>average</b> is <mark class="t">half a turn</mark>. A full turn is about the worst case.</li>
+<li>"RAID 0 is the safest because it is first." It is the <mark class="t" data-why="First in the list sounds like best. It has no protection at all.">least safe</mark>: any one failure loses the data.</li>
+<li>"Rotational delay is a full turn." The <b>average</b> is <mark class="t" data-why="A full turn is the worst case. The average is half.">half a turn</mark>. A full turn is about the worst case.</li>
 <li>"More RPM makes seek faster." RPM changes rotational delay and transfer. Seek is the arm.</li>
 <li>"Mirroring raises the hardware MTBF." There are more drives, so a drive failure comes sooner. The data is what gets safer.</li>
-<li>"RAID 5 loses 50%." It loses <mark class="n">one drive</mark> of space. With 5 drives, that is only 20%.</li>
+<li>"RAID 5 loses 50%." It loses <mark class="n" data-why="One drive's worth of parity, whatever the number of drives.">one drive</mark> of space. With 5 drives, that is only 20%.</li>
 </ul>
 <div class="note must"><b>Quick method for RAID numbers.</b> Ask how many drives of space go to redundancy: RAID 0 none, RAID 5 one, RAID 6 two, RAID 1 and RAID 10 half. Subtract, then multiply by the drive size.</div>` }
   ],
 
   cheat: [
-    "Access time = <b>seek + rotational delay + transfer</b>. Some books leave transfer out.",
-    "Seek: arm to the track. Rotational delay: wait for the sector. Transfer: move the bits.",
-    "Average rotational delay = <b>60,000 / RPM / 2</b> ms. 7200 RPM gives 4.17 ms.",
-    "Track = circle on one surface. Sector = piece of a track. Cylinder = same track number on all surfaces.",
-    "Transfer time = turn time &times; sectors read / sectors per track, or size / rate.",
-    "Random reads pay seek and rotation every time. Sequential reads pay once. An SSD has neither.",
-    "RAID goals: <b>performance and reliability</b>.",
-    "RAID 0: min 2, 100% usable, survives 0. RAID 1: min 2, 50% (two drives), survives 1.",
-    "RAID 5: <b>min 3, N &minus; 1 usable, survives 1</b>. RAID 6: min 4, N &minus; 2 usable, survives 2.",
-    "RAID 10: min 4, 50% usable, always survives 1, more only if no pair loses both drives.",
-    "Lost block = XOR of all surviving blocks in the stripe. RAID 5 small write = 2 reads + 2 writes.",
-    "Array hardware MTBF = one-drive MTBF / N. It goes <b>down</b>, but redundancy keeps data available. RAID is not a backup."
+    `<mark class="s" data-why="The total for one request.">Access time</mark> = <mark class="n" data-why="Use all three on this exam.">seek + rotational delay + transfer</mark>. <mark class="t" data-why="Two meanings of the same term.">Some books leave transfer out</mark>.`,
+    `<mark class="s" data-why="Step 1.">Seek</mark>: <mark class="u" data-why="Clue: the arm moves.">arm to the track</mark>. <mark class="s" data-why="Step 2.">Rotational delay</mark>: <mark class="u" data-why="Clue: already on the track.">wait for the sector</mark>. <mark class="s" data-why="Step 3.">Transfer</mark>: <mark class="u" data-why="Clue: data flows.">move the bits</mark>.`,
+    `<mark class="s" data-why="Half a turn.">Average rotational delay</mark> = <mark class="n" data-why="ms in a minute, divided by turns, divided by 2.">60,000 / RPM / 2</mark> ms. 7200 RPM gives <mark class="n" data-why="The usual example.">4.17 ms</mark>.`,
+    `<mark class="s" data-why="On one surface.">Track</mark> = <mark class="p" data-why="A ring.">circle on one surface</mark>. <mark class="s" data-why="The smallest unit.">Sector</mark> = <mark class="p" data-why="Often 512 bytes.">piece of a track</mark>. <mark class="s" data-why="Through all surfaces.">Cylinder</mark> = <mark class="p" data-why="No arm movement needed inside it.">same track number on all surfaces</mark>.`,
+    `<mark class="s" data-why="Two ways to get it.">Transfer time</mark> = <mark class="n" data-why="Use it when you know the sectors.">turn time &times; sectors read / sectors per track</mark>, or <mark class="n" data-why="Use it when you know the MB per second.">size / rate</mark>.`,
+    `<mark class="s" data-why="Many places.">Random reads</mark> <mark class="p" data-why="Slow on a hard disk.">pay seek and rotation every time</mark>. <mark class="s" data-why="One long run.">Sequential reads</mark> <mark class="p" data-why="Fast on a hard disk.">pay once</mark>. <mark class="s" data-why="No moving parts.">An SSD</mark> has <mark class="u" data-why="Nothing moves.">neither</mark>.`,
+    `<mark class="s" data-why="Why RAID exists.">RAID goals</mark>: <mark class="p" data-why="Speed, and working after a failure.">performance and reliability</mark>.`,
+    `<mark class="s" data-why="Striping.">RAID 0</mark>: min 2, <mark class="n" data-why="No space for protection.">100% usable</mark>, <mark class="t" data-why="The first failure loses the data.">survives 0</mark>. <mark class="s" data-why="Mirroring.">RAID 1</mark>: min 2, <mark class="n" data-why="Half is the copy.">50%</mark> (two drives), <mark class="n" data-why="The copy is left.">survives 1</mark>.`,
+    `<mark class="s" data-why="One parity block per stripe.">RAID 5</mark>: <mark class="n" data-why="One drive's worth of parity.">min 3, N &minus; 1 usable, survives 1</mark>. <mark class="s" data-why="Two parity blocks per stripe.">RAID 6</mark>: <mark class="n" data-why="Two drives' worth of parity.">min 4, N &minus; 2 usable, survives 2</mark>.`,
+    `<mark class="s" data-why="Mirrored pairs, then striping.">RAID 10</mark>: min 4, <mark class="n" data-why="Half is copies.">50% usable</mark>, <mark class="n" data-why="One failure never breaks a pair completely.">always survives 1</mark>, more only if <mark class="t" data-why="Two failures may be fine or fatal.">no pair loses both drives</mark>.`,
+    `<mark class="s" data-why="How to get it back.">Lost block</mark> = <mark class="p" data-why="Parity included.">XOR of all surviving blocks in the stripe</mark>. <mark class="s" data-why="One block changes.">RAID 5 small write</mark> = <mark class="n" data-why="Old data and old parity, then the new ones.">2 reads + 2 writes</mark>.`,
+    `<mark class="s" data-why="Time to the first drive failure.">Array hardware MTBF</mark> = <mark class="n" data-why="More drives, earlier failure.">one-drive MTBF / N</mark>. It goes <mark class="u" data-why="This surprises many people.">down</mark>, but redundancy keeps data available. <mark class="t" data-why="It copies mistakes too.">RAID is not a backup</mark>.`
   ],
 
   cards: [

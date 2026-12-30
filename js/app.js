@@ -92,6 +92,61 @@
     try { l.mount(body); } catch (err) { console.error(err); body.textContent = "This lab could not start: " + err.message; }
     return box;
   }
+  const PENS = { // name, why this colour is used, tip shown on the colour key
+    s: ["Subject", "what this is about", "Find it first. Then ask what it does and what makes it different."],
+    p: ["Predicate", "what the subject is or does", "This is the definition or the job. Many questions give you this and ask for the subject."],
+    u: ["Unique", "what sets the subject apart", "This is the clue that separates look-alike choices."],
+    t: ["Exam trap", "easy to get wrong", "A common wrong idea, or the words that lead you to it."],
+    n: ["Number or formula", "memorize it exactly", "Values, sizes and rules that you need for calculations."]
+  };
+  const penOf = m => PENS[m.className[0]].slice(0, 2).join(": ");
+  const pens = hint => h("div", { class: "pens" }, Object.entries(PENS).map(([k, [name, , tip]]) => h("mark", { class: k, "data-why": tip }, name)), hint);
+
+  /* Every highlight explains itself on hover, focus or tap. One bubble serves the whole site. */
+  const reason = h("div", { class: "reason", role: "tooltip", hidden: true }), gap = 8;
+  let asked = null, wait = 0;
+  document.body.append(reason);
+  const hush = () => { clearTimeout(wait); asked?.classList.remove("asked"); asked = null; reason.hidden = true; };
+  const place = () => {
+    if (!asked) return;
+    const line = asked.getClientRects()[0], top = document.querySelector(".top").offsetHeight;
+    const away = !line || line.bottom < top || line.top > innerHeight;
+    reason.style.visibility = away ? "hidden" : ""; // Tab can reach a highlight before the page has scrolled to it
+    if (away) return;
+    const { width, height } = reason.getBoundingClientRect(), above = line.top - height - gap;
+    reason.style.left = Math.max(gap, Math.min(line.left, document.documentElement.clientWidth - width - gap)) + "px";
+    reason.style.top = (above > top ? above : asked.getBoundingClientRect().bottom + gap) + "px";
+  };
+  const hidden = m => m.closest(".covered") && !m.matches(".s, .shown");
+  const explain = m => {
+    clearTimeout(wait);
+    if (m === asked || hidden(m)) return;
+    hush();
+    asked = m; m.classList.add("asked");
+    reason.style.setProperty("--pen", getComputedStyle(m).backgroundColor);
+    reason.replaceChildren(h("b", {}, penOf(m)), m.dataset.why);
+    reason.hidden = false; reason.style.left = "0"; place();
+  };
+  const marked = e => e.target.closest?.("mark[data-why]");
+  let at = "";
+  const moved = e => at !== (at = e.screenX + "," + e.screenY);
+  document.addEventListener("pointermove", moved, { passive: true });
+  document.addEventListener("pointerover", e => {
+    const still = !moved(e); // Tab scrolls the page under a resting mouse, and that must not take the bubble away
+    if (e.pointerType === "touch" || still && asked?.matches(":focus-visible")) return;
+    const m = marked(e);
+    clearTimeout(wait);
+    if (m) wait = setTimeout(explain, asked ? 0 : 120, m);
+    else if (asked && !reason.contains(e.target)) wait = setTimeout(hush, 200); // time to move the pointer onto the bubble
+  });
+  document.addEventListener("focusin", e => { const m = marked(e); if (!m) hush(); else if (m.matches(":focus-visible")) explain(m); });
+  document.addEventListener("click", e => { const m = marked(e); if (m) explain(m); });
+  document.addEventListener("pointerdown", e => { if (!marked(e) && !reason.contains(e.target)) hush(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hush(); });
+  document.addEventListener("scroll", place, { passive: true, capture: true });
+  window.addEventListener("resize", place);
+  const reachable = root => root.querySelectorAll("mark[data-why]").forEach(m => { m.tabIndex = 0; m.setAttribute("aria-description", penOf(m) + ". " + m.dataset.why); });
+
   function learn(id, part) {
     const t = topicOf(id);
     if (!t) return learnIndex();
@@ -101,27 +156,27 @@
     const notes = h("div", { class: "notes" }, t.sections.map((s, i) => h("section", { class: "part", id: "s-" + s.id },
       h("h2", {}, s.title), h("div", { html: s.html }), s.lab && mountLab(s.lab),
       h("label", {}, h("input", { type: "checkbox", checked: !!store.data.read[readKey(s)], onchange: e => { store.data.read[readKey(s)] = e.target.checked; store.save(); tocLinks[i].className = e.target.checked ? "read" : ""; } }), "I can explain this part"))));
-    const reveal = m => m.classList.toggle("shown");
+    const veil = (m, on) => { // the reason gives the answer away, so it goes too
+      if (on) { m.setAttribute("role", "button"); m.setAttribute("aria-label", "Hidden answer. Press Enter to show it"); m.removeAttribute("aria-description"); }
+      else { ["role", "aria-label"].forEach(a => m.removeAttribute(a)); m.setAttribute("aria-description", penOf(m) + ". " + m.dataset.why); }
+    };
     const cover = h("button", { type: "button", class: "btn", "aria-pressed": "false", onclick: () => {
       const on = notes.classList.toggle("covered");
       cover.setAttribute("aria-pressed", on);
       cover.textContent = on ? "Show highlights" : "Cover highlights";
-      notes.querySelectorAll("mark").forEach(m => {
-        m.classList.remove("shown");
-        if (on) { m.tabIndex = 0; m.setAttribute("role", "button"); m.setAttribute("aria-label", "Hidden answer. Press Enter to show it"); }
-        else ["tabindex", "role", "aria-label"].forEach(a => m.removeAttribute(a));
-      });
+      hush();
+      notes.querySelectorAll("mark:not(.s)").forEach(m => { m.classList.remove("shown"); veil(m, on); });
     } }, "Cover highlights");
-    const tap = e => { const m = e.target.closest?.("mark"); if (m && notes.classList.contains("covered")) { reveal(m); m.classList.contains("shown") ? m.removeAttribute("aria-label") : m.setAttribute("aria-label", "Hidden answer. Press Enter to show it"); } };
+    const tap = e => { const m = marked(e); if (m && hidden(m)) { m.classList.add("shown"); veil(m, false); } };
     notes.addEventListener("click", tap);
-    notes.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("mark")) { e.preventDefault(); tap(e); } });
+    notes.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("mark")) { e.preventDefault(); tap(e); explain(e.target); } });
 
     const after = topics[topics.indexOf(t) + 1];
     page(h("div", { class: "learn" },
       h("nav", { class: "toc", "aria-label": "Parts of this topic" }, h("h2", { style: "font-size:19px;margin-bottom:6px" }, t.short), tocLinks),
       h("article", {},
         h("h1", {}, t.title), h("p", { class: "lede", html: t.intro }),
-        h("div", { class: "pens" }, h("mark", { class: "k" }, "Must know"), h("mark", { class: "t" }, "Exam trap"), h("mark", { class: "n" }, "Number or formula"), cover),
+        pens([cover, h("p", {}, "Point at any highlight, or tap it, to see why it is marked. Cover highlights leaves the subject and hides the rest, so you can say it first.")]),
         notes,
         labs.filter(l => l.topic === t.id && !used.has(l.id)).map(l => mountLab(l.id)),
         h("section", { class: "part" }, h("h2", {}, "Check yourself on " + t.short),
@@ -129,6 +184,7 @@
           h("div", { class: "row" }, link("#/quiz/" + t.id, "Quiz this topic", "btn primary"), link("#/cards/" + t.id, "Flashcards"), t.ps.length ? link("#/set/" + t.id, `${t.ps.length} problem-set items`) : null, link("#/practice", "Practice problems"), after ? link("#/learn/" + after.id, "Next: " + after.short) : null)),
         h("section", { class: "part" }, h("h2", {}, "Sources"), h("p", { class: "soft" }, t.source + "."),
           h("ul", {}, t.refs.map(([text, u]) => h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener" }, text))))))));
+    reachable(main);
     if (part) document.getElementById("s-" + part)?.scrollIntoView();
   }
 
@@ -329,7 +385,9 @@
   /* ---------- Cheat sheet ---------- */
   function sheet() {
     page(h("h1", {}, "Cheat sheet"), h("p", { class: "lede" }, "For the night before and the morning of the exam. Read half a line, finish it from memory, then check."), h("p", {}, h("button", { type: "button", class: "btn", onclick: () => print() }, "Print or save as PDF")),
+      pens(h("p", {}, "Point at any highlight, or tap it, to see why it is marked.")),
       h("div", { class: "sheet cols" }, topics.map(t => h("section", {}, h("h2", {}, t.short), h("ul", { html: t.cheat.map(x => `<li>${x}</li>`).join("") })))));
+    reachable(main);
   }
 
   const routes = { "": home, learn, labs: labsPage, practice, cards: cardsPage, quiz: quizSetup, set: setPage, sheet };
@@ -340,7 +398,7 @@
     const key = routes[name] ? name : "";
     if (key === "learn" && b && main.dataset.at === "learn/" + a) return document.getElementById("s-" + b)?.scrollIntoView();
     main.dataset.at = key + "/" + (a || "");
-    leave?.(); leave = null;
+    leave?.(); leave = null; hush();
     window.scrollTo({ top: 0, behavior: "instant" });
     routes[key](a, b);
     document.title = (titles[key] ? titles[key] + " | " : "") + "CSC105 finals lab";

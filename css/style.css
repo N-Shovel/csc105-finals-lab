@@ -1,5 +1,5 @@
 /* Fluent 2 look. Colours, radii and shadows are the light and dark theme values from Microsoft's Fluent UI
-   (github.com/microsoft/fluentui, packages/tokens). Three highlighter pens mark up the notes. */
+   (github.com/microsoft/fluentui, packages/tokens). Five highlighter pens mark up the notes. */
 :root {
   color-scheme: light dark;
   --canvas: light-dark(#fafafa, #1f1f1f);
@@ -16,6 +16,8 @@
   --brand-bg-hover: light-dark(#115ea3, #0f6cbd);
   --brand-soft: light-dark(#ebf3fc, #0a2e4a);
   --brand-line: light-dark(#b4d6fa, #0f548c);
+  --subject: light-dark(#e0d3ed, #532982);
+  --does: light-dark(#c9eac9, #1d5a1d);
   --key: light-dark(#feee66, #6c5f00);
   --trap: light-dark(#f6d1d5, #7a1520);
   --num: light-dark(#bdeef2, #005a61);
@@ -57,7 +59,7 @@ code, pre, kbd { font-family: var(--mono); font-size: .92em; }
 code { overflow-wrap: anywhere; }
 pre { background: var(--panel); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; margin: .9em 0; }
 kbd { background: var(--paper); border: 1px solid var(--rule); border-bottom-color: var(--edge); padding: 1px 7px; border-radius: 4px; }
-@media (pointer: coarse) { .soft:has(kbd) { display: none; } } /* keyboard hints are noise on a phone */
+@media (pointer: coarse) { mark[data-why] { cursor: pointer; } .soft:has(kbd) { display: none; } } /* keyboard hints are noise on a phone */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--paper); padding: 10px 14px; border-radius: 4px; box-shadow: var(--shadow16); }
@@ -68,16 +70,21 @@ kbd { background: var(--paper); border: 1px solid var(--rule); border-bottom-col
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .icon { width: 24px; height: 24px; flex: none; fill: currentColor; }
 
-/* The three pens. Shape differs as well as colour. */
+/* The five pens. Shape differs as well as colour: the subject is underlined once and the predicate twice, as in English class. */
 mark { color: inherit; padding: .08em .3em; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-mark.k, .sheet b { background: var(--key); font-weight: 600; }
-.sheet b { padding: .08em .3em; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+mark.s { background: var(--subject); font-weight: 600; text-decoration: underline 1px; text-underline-offset: 3px; }
+mark.p { background: var(--does); text-decoration: underline double 1px; text-underline-offset: 3px; }
+mark.u { background: var(--key); font-weight: 600; }
 mark.t { background: var(--trap); text-decoration: underline wavy var(--bad) 1px; text-underline-offset: 4px; }
 mark.n { background: var(--num); font-family: var(--mono); font-size: .92em; }
-.covered mark { color: transparent; text-decoration: none; cursor: pointer; user-select: none; }
-.covered mark * { visibility: hidden; }
-.covered mark.shown { color: inherit; }
-.covered mark.shown * { visibility: visible; }
+mark[data-why] { cursor: help; outline-offset: 1px; }
+mark[data-why]:hover, mark.asked { outline: 2px solid var(--ink); }
+/* Covered: the subject stays as the question, the rest is the answer to say. */
+.covered mark:not(.s, .shown) { color: transparent; text-decoration: none; cursor: pointer; user-select: none; }
+.covered mark:not(.s, .shown) * { visibility: hidden; }
+.reason { position: fixed; z-index: 30; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 14px 12px; background: var(--paper); border: 1px solid var(--rule); border-top: 4px solid var(--pen); border-radius: 8px; box-shadow: var(--shadow16); font-size: 15px; line-height: 1.45; }
+.reason b { display: block; font: 600 14px/1.4 var(--head); color: var(--soft); }
+.reason[hidden] { display: none; }
 
 /* Buttons and fields */
 .btn { font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 9px 16px; min-height: 40px; cursor: pointer; border-radius: 4px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
@@ -206,6 +213,8 @@ td .meter { margin-top: 10px; }
 .toc a.read::after { content: " \2713"; color: var(--good); font-weight: 700; }
 .toc h2 { padding-inline: 12px; }
 .pens { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 16px; background: var(--paper); border: 1px solid var(--hair); border-radius: 8px; margin: 20px 0 0; }
+.pens + .sheet { margin-top: 28px; }
+.pens p { flex: 1 1 100%; margin: 0; font-size: 15px; color: var(--soft); }
 .part { padding-top: 42px; }
 .part > label { display: inline-flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 600; min-height: 44px; cursor: pointer; }
 .cardlist { display: grid; gap: 10px; }
@@ -294,7 +303,7 @@ td .meter { margin-top: 10px; }
 }
 @media print {
   :root { color-scheme: light !important; }
-  .top, .bar, .btn, .pens { display: none !important; }
+  .top, .bar, .btn, .reason, .pens p { display: none !important; }
   html, body { background: none; }
   body { font-size: 10.5pt; }
   .sheet { columns: 2; font-size: 10.5pt; line-height: 1.35; }

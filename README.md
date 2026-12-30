@@ -8,7 +8,7 @@ A study site for the CSC105 Computer Organization and Architecture final: notes 
 
 | Page | What it does |
 |---|---|
-| **Learn** | Seven topics. Three highlighters: must know, exam trap, number or formula. *Cover highlights* hides them so you can test yourself. |
+| **Learn** | Seven topics. Five highlighters: subject, predicate, what is unique, exam trap, number or formula. Point at a highlight, or tap it, to see why it is marked. *Cover highlights* keeps the subject and hides the rest so you can test yourself. |
 | **Labs** | Step-by-step visualizers, such as a MARIE simulator, a pipeline diagram builder and RAID write and rebuild. |
 | **Practice** | Problems with new numbers every time. Answers are checked, and the solution is shown step by step with a picture. |
 | **Flashcards** | Missed cards come back soon. Known cards come back after a few hours, then the next day. |

@@ -5,85 +5,85 @@ CSC.topic({
   sections: [
     { id: "idea", title: "The idea: overlap, do not wait", html: `
 <p>Without a pipeline, the CPU finishes one instruction completely before it fetches the next. While the ALU works, the fetch hardware sits idle. While memory is read, the ALU sits idle.</p>
-<p><mark class="k">Pipelining</mark> splits instruction work into stages and lets <mark class="k">each stage work on a different instruction at the same time</mark>. It is the same idea as an assembly line: one worker fits doors, the next fits wheels, and every worker is always busy with a different car.</p>
-<div class="note must"><b>Main reason for pipelining.</b> It <mark class="k">increases throughput</mark>, the number of instructions finished per unit of time.</div>
-<div class="note trap"><b>Trap.</b> Pipelining does <mark class="t">not make one instruction finish sooner</mark>. A choice that says "reduces the time of a single instruction" is wrong.</div>
+<p><mark class="s" data-why="The term this whole topic defines.">Pipelining</mark> <mark class="p" data-why="What pipelining does.">splits instruction work into stages</mark> and lets <mark class="u" data-why="The key idea. Without the words at the same time, it is not a pipeline.">each stage work on a different instruction at the same time</mark>. It is the same idea as an assembly line: one worker fits doors, the next fits wheels, and every worker is always busy with a different car.</p>
+<div class="note must"><mark class="s" data-why="A question in this form is very likely."><b>Main reason for pipelining.</b></mark> It <mark class="p" data-why="The answer when a question asks for the main reason.">increases throughput</mark>, the <mark class="u" data-why="What throughput means. It counts many instructions, not one.">number of instructions finished per unit of time</mark>.</div>
+<div class="note trap"><b>Trap.</b> Pipelining does <mark class="t" data-why="The most common trap in this topic. More instructions finish per second, but each one takes just as long.">not make one instruction finish sooner</mark>. A choice that says "reduces the time of a single instruction" is wrong.</div>
 <p>It also does not remove the clock, the control unit, decoding, or the need for cache. Any choice that says pipelining "eliminates" one of these is wrong.</p>` },
     { id: "stages", title: "The five stages", html: `
 <p>The classic teaching pipeline comes from MIPS-style RISC processors. Learn the order and one job per stage.</p>
 <div class="scroll"><table><thead><tr><th>Stage</th><th>Name</th><th>What happens</th><th>Main hardware</th></tr></thead><tbody>
-<tr><td><mark class="k">IF</mark></td><td>Instruction fetch</td><td>Read the instruction at the PC. Move the PC forward.</td><td>PC, instruction memory</td></tr>
-<tr><td><mark class="k">ID</mark></td><td>Instruction decode</td><td>Work out the operation and read the source registers.</td><td>Control unit, register file (read)</td></tr>
-<tr><td><mark class="k">EX</mark></td><td>Execute</td><td>Do the arithmetic, or compute a memory address.</td><td>ALU</td></tr>
-<tr><td><mark class="k">MEM</mark></td><td>Memory access</td><td>Only loads and stores use data memory here.</td><td>Data memory</td></tr>
-<tr><td><mark class="k">WB</mark></td><td>Write back</td><td>Write the result into the destination register.</td><td>Register file (write)</td></tr>
+<tr><td><mark class="s" data-why="Stage 1. F is for fetch.">IF</mark></td><td>Instruction fetch</td><td><mark class="p" data-why="The one job of IF.">Read the instruction at the PC.</mark> Move the PC forward.</td><td>PC, instruction memory</td></tr>
+<tr><td><mark class="s" data-why="Stage 2. D is for decode.">ID</mark></td><td>Instruction decode</td><td><mark class="p" data-why="ID has two jobs. The second one is easy to forget.">Work out the operation and read the source registers.</mark></td><td>Control unit, register file (read)</td></tr>
+<tr><td><mark class="s" data-why="Stage 3. EX is for execute.">EX</mark></td><td>Execute</td><td><mark class="p" data-why="The one job of EX. Loads use the ALU too.">Do the arithmetic, or compute a memory address.</mark></td><td>ALU</td></tr>
+<tr><td><mark class="s" data-why="Stage 4. MEM is for memory.">MEM</mark></td><td>Memory access</td><td><mark class="u" data-why="The other instructions just pass through MEM.">Only loads and stores</mark> use data memory here.</td><td>Data memory</td></tr>
+<tr><td><mark class="s" data-why="Stage 5. WB is for write back.">WB</mark></td><td>Write back</td><td><mark class="p" data-why="The one job of WB. It writes a register, not memory.">Write the result into the destination register.</mark></td><td>Register file (write)</td></tr>
 </tbody></table></div>
-<p>Between every two stages there is a <mark class="k">pipeline register</mark>, also called a latch. It holds the work of one stage until the next clock tick.</p>
-<p>Two facts here cause most hazards: registers are <mark class="k">read in ID</mark> but <mark class="k">written in WB</mark>, three stages later.</p>` },
+<p>Between every two stages there is a <mark class="s" data-why="The storage between two stages. Without it, the stages would mix their work.">pipeline register</mark>, also called a latch. It <mark class="p" data-why="What a pipeline register does.">holds the work of one stage</mark> until <mark class="u" data-why="The clock moves every stage at the same moment.">the next clock tick</mark>.</p>
+<p>Two facts here cause most hazards: registers are <mark class="u" data-why="Early in the pipeline. Remember it together with the next highlight.">read in ID</mark> but <mark class="u" data-why="Late in the pipeline. The gap between ID and WB is what creates RAW hazards.">written in WB</mark>, three stages later.</p>` },
     { id: "speed", title: "Throughput, latency and speedup", html: `
-<p><b>Latency</b> is the time for one instruction from start to finish. <b>Throughput</b> is how many instructions finish per unit of time.</p>
+<p><mark class="s" data-why="Half of the most important pair here."><b>Latency</b></mark> is <mark class="p" data-why="One is the key word.">the time for one instruction</mark> from start to finish. <mark class="s" data-why="The other half of the pair."><b>Throughput</b></mark> is <mark class="p" data-why="How many is the key phrase.">how many instructions finish per unit of time</mark>.</p>
 <div class="note calc"><b>Formulas.</b> With <i>k</i> stages and <i>n</i> instructions and no stalls:<br>
-Pipelined cycles = <mark class="n">k + (n - 1)</mark><br>
-Not pipelined, one stage per cycle = <mark class="n">n x k</mark><br>
-Speedup = <mark class="n">(n x k) / (k + n - 1)</mark>, which gets close to <mark class="n">k</mark> when n is large</div>
+Pipelined cycles = <mark class="n" data-why="The first instruction needs k cycles. Every other one adds just 1.">k + (n - 1)</mark><br>
+Not pipelined, one stage per cycle = <mark class="n" data-why="Each instruction uses all k cycles alone.">n x k</mark><br>
+Speedup = <mark class="n" data-why="The two counts above, divided: old time over new time.">(n x k) / (k + n - 1)</mark>, which gets close to <mark class="n" data-why="The best possible speedup is the number of stages.">k</mark> when n is large</div>
 <h3>Worked example</h3>
 <p>5 stages, 10 instructions. Pipelined: 5 + 9 = 14 cycles. Not pipelined: 10 x 5 = 50 cycles. Speedup = 50 / 14 = 3.57. The first instruction needs all 5 cycles. After that, one instruction finishes every cycle.</p>
 <h3>What happens to one instruction</h3>
-<p>The clock must be long enough for the <mark class="k">slowest stage</mark> plus the latch delay. Suppose the stages take 200, 100, 200, 200 and 100 ps, and each latch adds 10 ps.</p>
+<p>The clock must be long enough for the <mark class="u" data-why="One clock for all stages, so the slowest one decides.">slowest stage</mark> plus the latch delay. Suppose the stages take 200, 100, 200, 200 and 100 ps, and each latch adds 10 ps.</p>
 <ul><li>Not pipelined: 200 + 100 + 200 + 200 + 100 = 800 ps per instruction.</li><li>Pipelined clock: 200 + 10 = 210 ps. One instruction needs 5 x 210 = 1,050 ps.</li></ul>
-<p>So the latency of one instruction <mark class="t">stays about the same or gets slightly longer</mark>, because of latch delay and uneven stages. But a finished instruction now comes out every 210 ps, not every 800 ps.</p>`, lab: "pipe-speed" },
+<p>So the latency of one instruction <mark class="t" data-why="People expect it to get shorter. Latch delay can make it a little longer.">stays about the same or gets slightly longer</mark>, because of latch delay and uneven stages. But a finished instruction now comes out every 210 ps, not every 800 ps.</p>`, lab: "pipe-speed" },
     { id: "structural", title: "Structural hazard: two want the same hardware", html: `
-<p>A <b>hazard</b> is anything that stops the next instruction from moving forward in its normal clock cycle.</p>
-<p>A <mark class="k">structural hazard</mark> happens when <mark class="k">two instructions need the same hardware resource in the same cycle</mark>.</p>
+<p>A <mark class="s" data-why="The general term. The three types come next."><b>hazard</b></mark> is <mark class="p" data-why="What a hazard does.">anything that stops the next instruction</mark> from moving forward <mark class="u" data-why="It is a delay, not an error in the program.">in its normal clock cycle</mark>.</p>
+<p>A <mark class="s" data-why="Hazard type 1.">structural hazard</mark> happens when <mark class="u" data-why="The clue for structural: same hardware, same cycle.">two instructions need the same hardware resource in the same cycle</mark>.</p>
 <h3>The standard example</h3>
 <p>Suppose there is one memory with one port for both instructions and data. A load is in MEM and reads data. In the same cycle, a later instruction is in IF and wants to read its own instruction. Only one of them can use the memory, so the later one waits.</p>
-<p><b>Fixes:</b> <mark class="k">add or duplicate hardware</mark>, such as separate instruction and data caches, or stall one instruction for a cycle.</p>
+<p><b>Fixes:</b> <mark class="p" data-why="The best cure: with two units nobody waits.">add or duplicate hardware</mark>, such as separate instruction and data caches, or stall one instruction for a cycle.</p>
 <p>Clue words: same resource, same unit, one port, conflict over the ALU or memory.</p>` },
     { id: "data", title: "Data hazard: RAW, WAR and WAW", html: `
-<p>A <mark class="k">data hazard</mark> happens when an instruction depends on a value from an earlier instruction that is still in the pipeline.</p>
+<p>A <mark class="s" data-why="Hazard type 2.">data hazard</mark> happens when an instruction <mark class="p" data-why="What causes it.">depends on a value from an earlier instruction</mark> <mark class="u" data-why="If the earlier instruction has finished, there is no hazard.">that is still in the pipeline</mark>.</p>
 <p>To name the type, compare the registers in program order. First say what the <b>later</b> instruction does, then what the <b>earlier</b> one does.</p>
 <div class="scroll"><table><thead><tr><th>Type</th><th>Later instruction</th><th>Earlier instruction</th><th>Example</th></tr></thead><tbody>
-<tr><td><mark class="k">RAW</mark> read after write</td><td>reads R1</td><td>writes R1</td><td><code>ADD R1, R2, R3</code> then <code>SUB R4, R1, R5</code></td></tr>
-<tr><td><mark class="k">WAR</mark> write after read</td><td>writes R1</td><td>reads R1</td><td><code>ADD R4, R1, R5</code> then <code>SUB R1, R2, R3</code></td></tr>
-<tr><td><mark class="k">WAW</mark> write after write</td><td>writes R1</td><td>writes R1</td><td><code>ADD R1, R2, R3</code> then <code>SUB R1, R4, R5</code></td></tr>
+<tr><td><mark class="s" data-why="The one that really hurts. Read the letters as: Read After Write.">RAW</mark> read after write</td><td>reads R1</td><td>writes R1</td><td><code>ADD R1, R2, R3</code> then <code>SUB R4, R1, R5</code></td></tr>
+<tr><td><mark class="s" data-why="The opposite order: Write After Read.">WAR</mark> write after read</td><td>writes R1</td><td>reads R1</td><td><code>ADD R4, R1, R5</code> then <code>SUB R1, R2, R3</code></td></tr>
+<tr><td><mark class="s" data-why="Two writes to one register: Write After Write.">WAW</mark> write after write</td><td>writes R1</td><td>writes R1</td><td><code>ADD R1, R2, R3</code> then <code>SUB R1, R4, R5</code></td></tr>
 </tbody></table></div>
-<div class="note must"><b>Method.</b> In <code>OP Rd, Rs, Rt</code> the <mark class="k">first register is the destination</mark> (written). The others are sources (read). Circle the register that appears in both lines, then read off the letters.</div>
-<p><b>RAW is a true dependence:</b> the later instruction really needs the value. WAR and WAW only reuse a name. In the simple five-stage in-order pipeline, <mark class="t">only RAW causes trouble</mark>, because all reads happen in ID and all writes happen in WB, in order. WAR and WAW matter in CPUs that run instructions out of order.</p>
+<div class="note must"><b>Method.</b> In <code>OP Rd, Rs, Rt</code> the <mark class="p" data-why="The first register is where the result goes. This is how you find reads and writes.">first register is the destination</mark> (written). The others are sources (read). Circle the register that appears in both lines, then read off the letters.</div>
+<p><mark class="s" data-why="The type to know best."><b>RAW is a true dependence:</b></mark> the later instruction <mark class="u" data-why="The other two only use the same register name again.">really needs the value</mark>. WAR and WAW only reuse a name. In the simple five-stage in-order pipeline, <mark class="t" data-why="All three have names, but in the simple pipeline only one costs cycles.">only RAW causes trouble</mark>, because all reads happen in ID and all writes happen in WB, in order. WAR and WAW matter in CPUs that run instructions out of order.</p>
 <h3>Fixes</h3>
-<ul><li><b>Stall:</b> hold the later instruction and send <mark class="k">bubbles (NOPs)</mark> down the pipeline until the value is ready.</li>
-<li><b>Forwarding</b>, also called bypassing: send the result from the end of EX or MEM <mark class="k">straight to the ALU input</mark>, without waiting for WB.</li>
-<li><b>Reordering:</b> the compiler puts an unrelated instruction in between.</li></ul>
-<div class="note trap"><b>Trap.</b> Forwarding cannot fix everything. After a load, the value only exists at the end of MEM. If the very next instruction uses it, there is still <mark class="t">one stall cycle (load-use hazard)</mark>.</div>
-<div class="note calc"><b>Stall count</b> for back-to-back dependent instructions, when a register can be written and read in the same cycle: no forwarding = <mark class="n">2</mark>, forwarding after an ALU instruction = <mark class="n">0</mark>, forwarding after a load = <mark class="n">1</mark>. Some courses do not allow the same-cycle write and read. Then no forwarding costs 3.</div>`, lab: "pipe-diagram" },
+<ul><li><mark class="s" data-why="Fix 1. It always works but costs time."><b>Stall:</b></mark> hold the later instruction and send <mark class="p" data-why="Empty slots that do nothing. They give the first instruction time to finish.">bubbles (NOPs)</mark> down the pipeline until the value is ready.</li>
+<li><mark class="s" data-why="Fix 2. The usual answer for data hazards."><b>Forwarding</b></mark>, also called bypassing: send the result from the end of EX or MEM <mark class="u" data-why="The shortcut: the value does not wait for WB.">straight to the ALU input</mark>, without waiting for WB.</li>
+<li><mark class="s" data-why="Fix 3."><b>Reordering:</b></mark> the compiler <mark class="p" data-why="The empty slot gets useful work.">puts an unrelated instruction in between</mark>.</li></ul>
+<div class="note trap"><b>Trap.</b> Forwarding cannot fix everything. After a load, the value only exists at the end of MEM. If the very next instruction uses it, there is still <mark class="t" data-why="Forwarding sounds like a complete cure. A loaded value arrives one cycle too late for it.">one stall cycle (load-use hazard)</mark>.</div>
+<div class="note calc"><b>Stall count</b> for back-to-back dependent instructions, when a register can be written and read in the same cycle: no forwarding = <mark class="n" data-why="Two empty cycles until WB and ID can share a cycle.">2</mark>, forwarding after an ALU instruction = <mark class="n" data-why="The ALU result is ready just in time.">0</mark>, forwarding after a load = <mark class="n" data-why="The loaded value exists only after MEM, so one bubble stays.">1</mark>. Some courses do not allow the same-cycle write and read. Then no forwarding costs 3.</div>`, lab: "pipe-diagram" },
     { id: "control", title: "Control hazard: which instruction is next?", html: `
-<p>A <mark class="k">control hazard</mark>, or branch hazard, comes from branches and jumps. The CPU wants to fetch a new instruction every cycle, but <mark class="k">the next address is not known until the branch is resolved</mark>.</p>
+<p>A <mark class="s" data-why="Hazard type 3.">control hazard</mark>, or branch hazard, <mark class="p" data-why="What causes it.">comes from branches and jumps</mark>. The CPU wants to fetch a new instruction every cycle, but <mark class="u" data-why="The clue for control: nobody knows the next address yet.">the next address is not known until the branch is resolved</mark>.</p>
 <h3>Ways to handle it</h3>
 <ul>
-<li><b>Stall:</b> insert <mark class="k">NOP bubbles until the branch outcome and target are known</mark>. Simple and always correct, but it wastes cycles.</li>
-<li><b>Predict:</b> guess the direction and keep fetching. If the guess is wrong, <mark class="k">flush</mark> the wrong instructions.</li>
-<li><b>Delayed branch:</b> the instruction after the branch always runs, so the compiler puts something useful there.</li></ul>
-<div class="note trap"><b>Trap.</b> Stalling is not the same as <mark class="t">freezing the PC forever</mark> or running out of order. Fetching starts again as soon as the branch is resolved.</div>
+<li><mark class="s" data-why="Way 1. Simple, but slow."><b>Stall:</b></mark> insert <mark class="p" data-why="What a stall does here: wait with empty slots.">NOP bubbles until the branch outcome and target are known</mark>. Simple and always correct, but it wastes cycles.</li>
+<li><mark class="s" data-why="Way 2."><b>Predict:</b></mark> <mark class="p" data-why="No time is lost when the guess is right.">guess the direction and keep fetching</mark>. If the guess is wrong, <mark class="p" data-why="What the CPU does with instructions it should not have fetched.">flush</mark> the wrong instructions.</li>
+<li><mark class="s" data-why="Way 3."><b>Delayed branch:</b></mark> the instruction after the branch <mark class="u" data-why="It runs if the branch is taken and also if it is not.">always runs</mark>, so the compiler puts something useful there.</li></ul>
+<div class="note trap"><b>Trap.</b> Stalling is not the same as <mark class="t" data-why="A stall is short. The words forever and out of order make the choice wrong.">freezing the PC forever</mark> or running out of order. Fetching starts again as soon as the branch is resolved.</div>
 <p><b>Cost:</b> if the branch is resolved in ID, a stall costs 1 cycle. If it is resolved in EX, it costs 2.</p>` },
     { id: "tell", title: "Tell the three hazards apart in ten seconds", html: `
 <div class="scroll"><table><thead><tr><th>Ask</th><th>If yes</th><th>Usual fix</th></tr></thead><tbody>
-<tr><td>Are two instructions fighting for one piece of hardware?</td><td><mark class="k">Structural</mark></td><td>More hardware, or stall</td></tr>
-<tr><td>Does a later instruction need a register value that is not ready?</td><td><mark class="k">Data</mark></td><td>Forward, stall, reorder</td></tr>
-<tr><td>Is there a branch or jump, so the next PC is unknown?</td><td><mark class="k">Control</mark></td><td>Predict, stall, delay slot</td></tr>
+<tr><td>Are two instructions <mark class="u" data-why="The sign to look for: one unit, two users.">fighting for one piece of hardware</mark>?</td><td><mark class="s" data-why="Clue: hardware.">Structural</mark></td><td>More hardware, or stall</td></tr>
+<tr><td>Does a later instruction <mark class="u" data-why="The sign to look for: the same register in both lines.">need a register value that is not ready</mark>?</td><td><mark class="s" data-why="Clue: a value.">Data</mark></td><td>Forward, stall, reorder</td></tr>
+<tr><td>Is there <mark class="u" data-why="The sign to look for: beq, bne, j or call in the code.">a branch or jump</mark>, so the next PC is unknown?</td><td><mark class="s" data-why="Clue: the next address.">Control</mark></td><td>Predict, stall, delay slot</td></tr>
 </tbody></table></div>
-<div class="note calc"><b>Effect on speed.</b> Real CPI = <mark class="n">1 + stall cycles per instruction</mark>. If 20% of instructions are branches and each costs 2 stall cycles, CPI = 1 + 0.20 x 2 = 1.4.</div>
-<p>A choice that says pipelining <mark class="t">removes all data dependencies</mark> is always wrong. Overlap is what turns a dependence into a hazard.</p>` }
+<div class="note calc"><b>Effect on speed.</b> Real CPI = <mark class="n" data-why="Ideal CPI is 1. Every stall is added on top.">1 + stall cycles per instruction</mark>. If 20% of instructions are branches and each costs 2 stall cycles, CPI = 1 + 0.20 x 2 = 1.4.</div>
+<p>A choice that says pipelining <mark class="t" data-why="The dependence is in the program itself. A pipeline cannot remove it.">removes all data dependencies</mark> is always wrong. Overlap is what turns a dependence into a hazard.</p>` }
   ],
   cheat: [
-    'Pipelining raises <mark class="k">throughput</mark>. It does <mark class="t">not</mark> cut the latency of one instruction.',
-    'Stages: <mark class="n">IF, ID, EX, MEM, WB</mark>. Registers are read in ID and written in WB.',
-    'Ideal cycles = <mark class="n">k + (n - 1)</mark>. Speedup = <mark class="n">nk / (k + n - 1)</mark>, limit k.',
-    'Clock period = <mark class="n">slowest stage + latch delay</mark>.',
-    'Structural = <mark class="k">same hardware, same cycle</mark>.',
-    'Data = <mark class="k">needs a value that is not ready</mark>. ADD R1.. then SUB ..R1.. is <mark class="k">RAW</mark>.',
-    'Control = <mark class="k">next PC unknown until the branch resolves</mark>.',
-    'Stall = insert <mark class="k">NOP bubbles</mark> until the answer is known.',
-    'Forwarding fixes ALU to ALU. <mark class="t">Load then use still costs 1 stall.</mark>',
-    'Assembly line = each stage does <mark class="k">its own subtask on a different item</mark> at the same time.'
+    `<mark class="s" data-why="The topic.">Pipelining</mark> <mark class="p" data-why="More instructions per second.">raises throughput</mark>. It does <mark class="t" data-why="The most common trap here.">not</mark> cut the latency of one instruction.`,
+    `<mark class="s" data-why="Learn the order.">Stages</mark>: <mark class="n" data-why="Fetch, decode, execute, memory, write back.">IF, ID, EX, MEM, WB</mark>. Registers are <mark class="u" data-why="This gap creates RAW hazards.">read in ID and written in WB</mark>.`,
+    `<mark class="s" data-why="No stalls.">Ideal cycles</mark> = <mark class="n" data-why="k for the first instruction, 1 for each other.">k + (n - 1)</mark>. <mark class="s" data-why="Old time over new time.">Speedup</mark> = <mark class="n" data-why="The two cycle counts divided.">nk / (k + n - 1)</mark>, limit <mark class="n" data-why="The number of stages.">k</mark>.`,
+    `<mark class="s" data-why="One clock for all stages.">Clock period</mark> = <mark class="n" data-why="The slowest stage decides.">slowest stage + latch delay</mark>.`,
+    `<mark class="s" data-why="Hazard 1.">Structural</mark> = <mark class="u" data-why="Clue: a shared unit.">same hardware, same cycle</mark>.`,
+    `<mark class="s" data-why="Hazard 2.">Data</mark> = <mark class="u" data-why="Clue: the same register in both lines.">needs a value that is not ready</mark>. ADD R1.. then SUB ..R1.. is <mark class="s" data-why="Read after write.">RAW</mark>.`,
+    `<mark class="s" data-why="Hazard 3.">Control</mark> = <mark class="u" data-why="Clue: a branch or jump.">next PC unknown until the branch resolves</mark>.`,
+    `<mark class="s" data-why="The simple fix.">Stall</mark> = <mark class="p" data-why="Empty slots.">insert NOP bubbles</mark> until the answer is known.`,
+    `<mark class="s" data-why="The fast fix.">Forwarding</mark> <mark class="p" data-why="The result goes straight to the next instruction.">fixes ALU to ALU</mark>. <mark class="t" data-why="The value arrives after MEM, one cycle too late.">Load then use still costs 1 stall.</mark>`,
+    `<mark class="s" data-why="The picture to remember.">Assembly line</mark> = each stage does <mark class="p" data-why="Nobody waits for the whole product.">its own subtask on a different item</mark> <mark class="u" data-why="Without this it is not a pipeline.">at the same time</mark>.`
   ],
   cards: [
     ["Main reason for pipelining?", "To increase instruction throughput by overlapping the execution of several instructions."],

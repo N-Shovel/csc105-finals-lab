@@ -107,7 +107,7 @@ assert.ok(Math.max(...spread) - Math.min(...spread) <= 1, spread.join());
 assert.ok(longest <= t.quiz.length / 3, "right answer is longest " + longest);
 for (const sec of t.sections) {
   const n = (sec.html.match(/<mark/g) || []).length;
-  assert.ok(n >= 3 && n <= 8, `${sec.id}: ${n} marks`);
+  assert.ok(n >= 3 && n <= 20, `${sec.id}: ${n} marks`);
   assert.ok(!/<mark[^>]*>[^<]*<mark/.test(sec.html), sec.id + ": nested mark");
   if (sec.lab) assert.ok(CSC.labs.some(l => l.id === sec.lab));
 }

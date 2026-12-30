@@ -105,7 +105,7 @@ const labIds = CSC.labs.map(l => l.id);
 topic.sections.forEach(x => {
   if (x.lab) assert.ok(labIds.includes(x.lab), x.lab);
   const marks = x.html.match(/<mark/g).length;
-  assert.ok(marks >= 3 && marks <= 8, `${x.id}: ${marks} marks`);
+  assert.ok(marks >= 3 && marks <= 20, `${x.id}: ${marks} marks`);
   assert.ok(!/<mark[^>]*>(?:(?!<\/mark>)[^])*<mark/.test(x.html), `${x.id}: nested mark`);
 });
 [...topic.quiz, ...topic.ps].forEach(q => {

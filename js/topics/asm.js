@@ -16,8 +16,8 @@ CSC.topic({
 </table></div>
 <p>The key difference is how many machine instructions one line becomes.</p>
 <ul>
-<li>One assembly instruction usually becomes <mark class="k">one</mark> machine instruction. The mapping is <mark class="k">one-to-one</mark>.</li>
-<li>One high-level statement can become many machine instructions. The mapping is <mark class="k">one-to-many</mark>.</li>
+<li><mark class="s" data-why="What this sentence is about. Compare it with the high-level statement below.">One assembly instruction</mark> usually becomes <mark class="p" data-why="What one assembly line turns into. The next bullet has the opposite count: many.">one</mark> machine instruction. The mapping is <mark class="u" data-why="Only assembly and machine code match this way. It is what separates assembly from a high-level language.">one-to-one</mark>.</li>
+<li><mark class="s" data-why="The other side of the comparison.">One high-level statement</mark> can <mark class="p" data-why="What it does. Many is the word that separates it from assembly.">become many machine instructions</mark>. The mapping is <mark class="u" data-why="This is the mark of a high-level language: one line, many machine steps.">one-to-many</mark>.</li>
 </ul>
 <h3>Worked example: D = A * B + 10</h3>
 <p>One line in C needs four steps in assembly:</p>
@@ -25,8 +25,8 @@ CSC.topic({
 imul eax, B      ; multiply by B
 add  eax, 10     ; add 10
 mov  D, eax      ; store the result</pre>
-<p>If A = 6 and B = 7, EAX holds 6, then 42, then <mark class="n">52</mark>. The last line copies 52 to D.</p>
-<div class="note trap"><b>Trap.</b> One-to-one is the normal case, not a law. Some assemblers offer macros and pseudo-instructions that expand to several instructions, and directives such as <code>.data</code> produce no instruction. For the exam, answer <mark class="t">one-to-one for assembly</mark>.</div>` },
+<p>If A = 6 and B = 7, EAX holds 6, then 42, then <mark class="n" data-why="The last value EAX holds before the store. Questions ask for the final value, not a middle one.">52</mark>. The last line copies 52 to D.</p>
+<div class="note trap"><b>Trap.</b> One-to-one is the normal case, not a law. Some assemblers offer macros and pseudo-instructions that expand to several instructions, and directives such as <code>.data</code> produce no instruction. For the exam, answer <mark class="t" data-why="Choices use rare cases such as macros to pull you away. The normal case is the expected answer.">one-to-one for assembly</mark>.</div>` },
 
     { id: "why", title: "Why high level, and why assembly", html: `
 <div class="scroll"><table>
@@ -35,30 +35,30 @@ mov  D, eax      ; store the result</pre>
 <tr><td>Easier maintenance</td><td>Small and fast code in a critical spot</td></tr>
 <tr><td>Portable code: compile again for another CPU</td><td>Building compilers, boot code, drivers, and studying ISA design</td></tr>
 </table></div>
-<p>Assembly names real CPU parts, so there is <mark class="k">no abstraction layer</mark> between your line and the instruction the CPU runs. Python, for example, has no word for "register EBX". The cost is that assembly is <mark class="k">not portable</mark>. It belongs to one <b>instruction set architecture</b> (ISA), the list of instructions and registers that a CPU family understands. x86 code does not run on an ARM phone.</p>
+<p><mark class="s" data-why="The topic of the whole chapter.">Assembly</mark> <mark class="p" data-why="What it does that Python or C cannot do.">names real CPU parts</mark>, so there is <mark class="u" data-why="No other programming language has this. It is why assembly can control registers and ports directly.">no abstraction layer</mark> between your line and the instruction the CPU runs. Python, for example, has no word for "register EBX". The cost is that assembly is <mark class="u" data-why="The price of direct control. If a choice says assembly runs on any CPU, it is wrong.">not portable</mark>. It belongs to one <b>instruction set architecture</b> (ISA), the list of instructions and registers that a CPU family understands. x86 code does not run on an ARM phone.</p>
 <h3>Why compiler builders must know assembly</h3>
-<p>A compiler first turns source code into an <b>intermediate representation</b> (IR), a form that is not tied to one CPU. Its last stages must <mark class="k">lower the IR into machine code</mark>. That means three jobs:</p>
+<p>A compiler first turns source code into an <b>intermediate representation</b> (IR), a form that is not tied to one CPU. Its last stages must <mark class="p" data-why="The compiler's last job, and the one that needs assembly knowledge.">lower the IR into machine code</mark>. That means three jobs:</p>
 <ul>
-<li>Choose which target instructions to use. This is <mark class="k">instruction selection</mark>.</li>
+<li>Choose which target instructions to use. This is <mark class="s" data-why="The name of the first of the three jobs. A question may describe it and ask for this term.">instruction selection</mark>.</li>
 <li>Decide which values stay in registers.</li>
 <li>Lay out the <b>stack frame</b>, the memory a function uses for its return address and local variables.</li>
 </ul>
 <p>You cannot do these jobs well without knowing the target's assembly. Knowing it does not remove the earlier stages (lexical analysis, parsing, semantic checks), and it does not guarantee a compiler without bugs.</p>
-<div class="note trap"><b>Trap.</b> Hand-written assembly is not always faster. A modern compiler often does as well. Answers with <mark class="t">always, never or guarantees</mark> are usually wrong.</div>` },
+<div class="note trap"><b>Trap.</b> Hand-written assembly is not always faster. A modern compiler often does as well. Answers with <mark class="t" data-why="Absolute words are a warning sign. One exception is enough to make such a choice false.">always, never or guarantees</mark> are usually wrong.</div>` },
 
     { id: "parts", title: "The parts of one instruction", html: `
 <pre>START:  MOV  AX, BX    ; copy BX into AX
 label   mnemonic  operands    comment</pre>
 <div class="scroll"><table>
 <tr><th>Part</th><th>Job</th><th>Here</th></tr>
-<tr><td>Label</td><td>Names a position so that a jump can refer to it</td><td><code>START:</code></td></tr>
+<tr><td><mark class="s" data-why="One of the four parts of an instruction.">Label</mark></td><td><mark class="p" data-why="The label's only job. It does no work when the program runs.">Names a position</mark> so that a jump can refer to it</td><td><code>START:</code></td></tr>
 <tr><td>Mnemonic</td><td>The readable name of the operation</td><td><code>MOV</code></td></tr>
 <tr><td>Operands</td><td>What the operation works on</td><td><code>AX, BX</code></td></tr>
 <tr><td>Comment</td><td>For people. The assembler skips it</td><td><code>; copy BX...</code></td></tr>
 </table></div>
-<p>In Intel syntax the <mark class="k">destination</mark> comes first and the source comes second. So <code>mov ax, bx</code> changes <mark class="k">AX</mark>, and BX keeps its value.</p>
-<p>Two words are easy to mix up. The <mark class="k">mnemonic</mark> is the text a person writes. The <mark class="k">opcode</mark> is the group of bits in the machine instruction that tells the CPU which operation to do. The assembler turns the first into the second.</p>
-<div class="note trap"><b>Trap.</b> <code>sub eax, ebx</code> means <mark class="t">EAX = EAX − EBX</mark>. Reading it left to right as "subtract EAX from EBX" gives the wrong sign. With EAX = 3 and EBX = 10 the answer is −7, not 7.</div>` },
+<p>In Intel syntax the <mark class="u" data-why="Intel syntax puts the place that changes first. Read every x86 line this way.">destination</mark> comes first and the source comes second. So <code>mov ax, bx</code> changes <mark class="p" data-why="Only the destination changes. BX is the source, so it keeps its value.">AX</mark>, and BX keeps its value.</p>
+<p>Two words are easy to mix up. The <mark class="s" data-why="Half of a pair the exam mixes up. This is the half that people read.">mnemonic</mark> is <mark class="p" data-why="What a mnemonic is. The clue word is person.">the text a person writes</mark>. The <mark class="s" data-why="The other half of the pair. This is the half that the CPU reads.">opcode</mark> is <mark class="p" data-why="What an opcode is. The clue word is bits.">the group of bits in the machine instruction</mark> that tells the CPU <mark class="u" data-why="The opcode answers what to do. The operands answer with what.">which operation to do</mark>. The assembler turns the first into the second.</p>
+<div class="note trap"><b>Trap.</b> <code>sub eax, ebx</code> means <mark class="t" data-why="Reading left to right gives the wrong sign. The first operand is the one you subtract from.">EAX = EAX − EBX</mark>. Reading it left to right as "subtract EAX from EBX" gives the wrong sign. With EAX = 3 and EBX = 10 the answer is −7, not 7.</div>` },
 
     { id: "tools", title: "From source file to running program", html: `
 <div class="scroll"><table>
@@ -71,41 +71,41 @@ label   mnemonic  operands    comment</pre>
 </table></div>
 <p>Remember each tool by its one key verb:</p>
 <ul>
-<li>The <mark class="k">assembler</mark> encodes mnemonics and works out label addresses.</li>
-<li>The <mark class="k">linker</mark> joins object files and fills in names that live in another file.</li>
-<li>The <mark class="k">loader</mark> is part of the operating system. It copies the program into memory and starts it.</li>
-<li>The <mark class="k">debugger</mark> lets you stop, step and look.</li>
+<li>The <mark class="s" data-why="First tool in the chain after the compiler. Its key verb is encode.">assembler</mark> <mark class="p" data-why="The assembler's job: text in, machine code out.">encodes mnemonics</mark> and works out label addresses.</li>
+<li>The <mark class="s" data-why="Second tool. Its key verb is join.">linker</mark> <mark class="p" data-why="The linker's job. It needs the finished object files.">joins object files</mark> and <mark class="u" data-why="Only the linker does this. Clue in a question: external references.">fills in names that live in another file</mark>.</li>
+<li>The <mark class="s" data-why="Third tool. Its key verb is load into memory.">loader</mark> <mark class="u" data-why="The other three tools are separate programs. This one belongs to the OS.">is part of the operating system</mark>. It <mark class="p" data-why="The loader's job. Clue in a question: into main memory.">copies the program into memory and starts it</mark>.</li>
+<li>The <mark class="s" data-why="The tool for finding mistakes. It does not build anything.">debugger</mark> <mark class="p" data-why="The debugger's job. It works on a program that is already running.">lets you stop, step and look</mark>.</li>
 </ul>
 <h3>Worked example</h3>
 <p>Your file <code>main.asm</code> calls <code>print</code>, which is in <code>io.asm</code>. The assembler makes <code>main.obj</code> and <code>io.obj</code>. In <code>main.obj</code> the address of <code>print</code> is still unknown. The linker finds it in <code>io.obj</code> and writes one <code>.exe</code>. If <code>print</code> exists nowhere, the error comes from the linker, not the assembler.</p>
-<p>Common x86 assemblers are <b>NASM</b>, <b>TASM</b>, <b>MASM</b> and the <b>GNU assembler</b> (as). In the MARIE lab the simulator has its own assembler: the source is <mark class="n">.mas</mark> and the assembled file you load is <mark class="n">.mex</mark>.</p>
-<div class="note trap"><b>Trap.</b> A question that says "combines object files" or "resolves external references" is about the <mark class="t">linker, not the loader</mark>.</div>` },
+<p>Common x86 assemblers are <b>NASM</b>, <b>TASM</b>, <b>MASM</b> and the <b>GNU assembler</b> (as). In the MARIE lab the simulator has its own assembler: the source is <mark class="n" data-why="The file you type. S stands for source.">.mas</mark> and the assembled file you load is <mark class="n" data-why="The file the simulator runs. X stands for executable.">.mex</mark>.</p>
+<div class="note trap"><b>Trap.</b> A question that says "combines object files" or "resolves external references" is about the <mark class="t" data-why="Both tools work on finished machine code, so they are easy to swap. Combining files is always the linker.">linker, not the loader</mark>.</div>` },
 
     { id: "mov", title: "Registers, data sizes and MOV", lab: "asm-trace", html: `
-<p>A <b>register</b> is a small storage place inside the CPU. In x86 one register has several names, one for each size.</p>
+<p>A <mark class="s" data-why="The term being defined."><b>register</b></mark> is a <mark class="p" data-why="What it is.">small storage place</mark> <mark class="u" data-why="This is what separates a register from memory, and why it is so fast.">inside the CPU</mark>. In x86 one register has several names, one for each size.</p>
 <div class="scroll"><table>
 <tr><th>Size</th><th>Registers</th><th>Data type</th><th>Bytes</th></tr>
 <tr><td>8 bits</td><td>AL, BL</td><td>BYTE</td><td>1</td></tr>
 <tr><td>16 bits</td><td>AX, BX</td><td>WORD</td><td>2</td></tr>
 <tr><td>32 bits</td><td>EAX, EBX, ESI</td><td>DWORD</td><td>4</td></tr>
 </table></div>
-<p>These are not separate boxes. <mark class="k">AL is the low 8 bits</mark> of AX, and <mark class="k">AX is the low 16 bits</mark> of EAX. If you write AX, you also change AL.</p>
+<p>These are not separate boxes. <mark class="u" data-why="AL is not a separate register. It is part of AX, so changing one changes the other.">AL is the low 8 bits</mark> of AX, and <mark class="u" data-why="The same idea one size up: AX sits inside EAX.">AX is the low 16 bits</mark> of EAX. If you write AX, you also change AL.</p>
 <h3>Worked example</h3>
 <p>The memory holds <code>count BYTE 100</code>, <code>wVal WORD 2</code> and <code>dVal DWORD 5</code>.</p>
 <pre>mov bl, count    ; BL = 100
 mov ax, wVal     ; AX = 2, so AL = 2
 mov count, al    ; count = 2
 mov eax, dVal    ; EAX = 5</pre>
-<p>At the end BL = 100, count = <mark class="n">2</mark> and EAX = 5. The third line copies AL, and AL is 2 because the second line changed AX.</p>
+<p>At the end BL = 100, count = <mark class="n" data-why="The answer is 2, not 100, because the second line already changed AL.">2</mark> and EAX = 5. The third line copies AL, and AL is 2 because the second line changed AX.</p>
 <h3>The MOV rules</h3>
 <ul>
-<li>MOV <b>copies</b>. The source does not become empty.</li>
-<li>Both operands must have the <mark class="k">same size</mark>. <code>mov eax, count</code> is wrong when count is a BYTE.</li>
-<li>No <mark class="k">memory-to-memory</mark> copy. Go through a register: <code>mov eax, var2</code>, then <code>mov var1, eax</code>.</li>
+<li><mark class="s" data-why="The most used instruction, and the one most questions trace.">MOV</mark> <mark class="p" data-why="The name says move, but the action is copy."><b>copies</b></mark>. The source <mark class="u" data-why="After MOV, both places hold the same value.">does not become empty</mark>.</li>
+<li>Both operands must have the <mark class="u" data-why="A rule that makes many choices invalid. Check the sizes before anything else.">same size</mark>. <code>mov eax, count</code> is wrong when count is a BYTE.</li>
+<li>No <mark class="u" data-why="The rule asked most often: MOV can never have two memory operands.">memory-to-memory</mark> copy. Go through a register: <code>mov eax, var2</code>, then <code>mov var1, eax</code>.</li>
 <li>The destination can be a register or memory. It can never be a constant.</li>
-<li>Segment registers have extra limits. <mark class="k">CS cannot be a destination</mark>. A segment register cannot receive a constant or another segment register directly. Use <code>mov ax, 1234h</code>, then <code>mov ds, ax</code>.</li>
+<li>Segment registers have extra limits. <mark class="u" data-why="CS is the exception among segment registers. A choice with CS first is invalid.">CS cannot be a destination</mark>. A segment register cannot receive a constant or another segment register directly. Use <code>mov ax, 1234h</code>, then <code>mov ds, ax</code>.</li>
 </ul>
-<div class="note trap"><b>Trap.</b> <code>mov al, 0FFh</code> does not clear the rest of EAX. If EAX was 12345678h, it becomes <mark class="t">123456FFh</mark>.</div>` },
+<div class="note trap"><b>Trap.</b> <code>mov al, 0FFh</code> does not clear the rest of EAX. If EAX was 12345678h, it becomes <mark class="t" data-why="Only the low 8 bits change. The other 24 bits stay, so EAX is not 000000FFh.">123456FFh</mark>.</div>` },
 
     { id: "arith", title: "ADD, SUB, INC, DEC, NEG", html: `
 <div class="scroll"><table>
@@ -115,20 +115,20 @@ mov eax, dVal    ; EAX = 5</pre>
 <tr><td><code>sub eax, 3</code></td><td>17 − 3</td><td>14</td></tr>
 <tr><td><code>inc eax</code></td><td>14 + 1</td><td>15</td></tr>
 <tr><td><code>dec eax</code></td><td>15 − 1</td><td>14</td></tr>
-<tr><td><code>neg eax</code></td><td>Change the sign</td><td><mark class="n">−14</mark></td></tr>
+<tr><td><code>neg eax</code></td><td>Change the sign</td><td><mark class="n" data-why="NEG flips the sign, so 14 becomes minus 14.">−14</mark></td></tr>
 </table></div>
-<p><b>NEG</b> replaces a value with its <mark class="k">two's complement</mark>. That is the usual binary way to store negative numbers: flip every bit, then add 1. As 32 bits, −14 is <code>FFFFFFF2h</code>. NEG does not mean "make it negative": if EAX holds −9, <code>neg eax</code> gives <mark class="n">9</mark>.</p>
+<p><mark class="s" data-why="The instruction being defined."><b>NEG</b></mark> <mark class="p" data-why="It changes its own operand, so there is no second operand.">replaces a value</mark> with its <mark class="u" data-why="The method behind NEG: flip every bit, then add 1.">two's complement</mark>. That is the usual binary way to store negative numbers: flip every bit, then add 1. As 32 bits, −14 is <code>FFFFFFF2h</code>. NEG does not mean "make it negative": if EAX holds −9, <code>neg eax</code> gives <mark class="n" data-why="Shows that NEG flips the sign. A negative number becomes positive.">9</mark>.</p>
 <h3>Operand rules</h3>
 <ul>
-<li>ADD and SUB take two operands. <mark class="k">At most one</mark> of them may be in memory.</li>
-<li>INC, DEC and NEG take one operand. It must be a <mark class="k">register or memory</mark> location, because the result has to be written back. <code>inc 5</code> is invalid.</li>
+<li><mark class="s" data-why="The two-operand group.">ADD and SUB</mark> <mark class="p" data-why="Count the operands first. It rules out wrong choices quickly.">take two operands</mark>. <mark class="u" data-why="The limit for two-operand arithmetic. Two memory operands are not allowed.">At most one</mark> of them may be in memory.</li>
+<li><mark class="s" data-why="The one-operand group.">INC, DEC and NEG</mark> <mark class="p" data-why="If you see two operands with one of these, the line is invalid.">take one operand</mark>. It must be a <mark class="u" data-why="The result must be stored somewhere, so a constant cannot be the operand.">register or memory</mark> location, because the result has to be written back. <code>inc 5</code> is invalid.</li>
 </ul>
 <h3>When a small register is full</h3>
-<p>AL has 8 bits, so it holds 0 to 255. If AL = FFh and you run <code>add al, 1</code>, AL becomes <mark class="n">0</mark>. The extra 1 goes to the carry flag. It does not move into the upper part of AX.</p>
-<div class="note trap"><b>Trap.</b> DEC has two meanings in this course. In x86, <code>dec eax</code> subtracts 1. In MARIE, <code>Num1, DEC 7</code> <mark class="t">stores the decimal number 7</mark> and is not an instruction.</div>` },
+<p>AL has 8 bits, so it holds 0 to 255. If AL = FFh and you run <code>add al, 1</code>, AL becomes <mark class="n" data-why="An 8-bit register goes back to 0 after 255. The extra 1 goes to the carry flag, not to AH.">0</mark>. The extra 1 goes to the carry flag. It does not move into the upper part of AX.</p>
+<div class="note trap"><b>Trap.</b> DEC has two meanings in this course. In x86, <code>dec eax</code> subtracts 1. In MARIE, <code>Num1, DEC 7</code> <mark class="t" data-why="The same three letters do two jobs. In MARIE, DEC only stores a number.">stores the decimal number 7</mark> and is not an instruction.</div>` },
 
     { id: "modes", title: "Addressing modes", lab: "asm-modes", html: `
-<p>An <b>addressing mode</b> is the rule that tells the CPU where to find an operand. Judge each operand alone. Exam questions usually ask about the source.</p>
+<p>An <mark class="s" data-why="The term being defined."><b>addressing mode</b></mark> is <mark class="p" data-why="What it is: a rule, not a place.">the rule that tells the CPU</mark> <mark class="u" data-why="The key words. A mode answers where the value is, not what to do with it.">where to find an operand</mark>. Judge each operand alone. Exam questions usually ask about the source.</p>
 <div class="scroll"><table>
 <tr><th>Mode</th><th>Example</th><th>Where the value is</th><th>Data memory reads</th></tr>
 <tr><td>Register</td><td><code>mov eax, ebx</code></td><td>In EBX</td><td>0</td></tr>
@@ -138,22 +138,22 @@ mov eax, dVal    ; EAX = 5</pre>
 </table></div>
 <p>Four quick tests for the source operand:</p>
 <ul>
-<li>A plain number is <mark class="k">immediate</mark>.</li>
-<li>A register name with no brackets is <mark class="k">register</mark>.</li>
-<li>A variable name is <mark class="k">direct memory</mark>.</li>
-<li>A register inside brackets is <mark class="k">register indirect</mark>. The register works as a pointer.</li>
+<li>A <mark class="u" data-why="The clue that gives the mode away.">plain number</mark> is <mark class="s" data-why="The mode whose value sits inside the instruction.">immediate</mark>.</li>
+<li>A register name with <mark class="u" data-why="No brackets means the value is in the register itself.">no brackets</mark> is <mark class="s" data-why="The mode whose value sits in a register. No memory is read.">register</mark>.</li>
+<li>A <mark class="u" data-why="A name you made up stands for a memory cell.">variable name</mark> is <mark class="s" data-why="The mode that names a memory cell. One memory read.">direct memory</mark>.</li>
+<li>A register <mark class="u" data-why="Brackets mean the register holds an address, not the value.">inside brackets</mark> is <mark class="s" data-why="The mode where the register holds an address. One memory read.">register indirect</mark>. The register works as a pointer.</li>
 </ul>
 <h3>Worked example</h3>
 <p>EBX holds 1000h. The memory cell at 1000h holds 10000h.</p>
 <ul>
-<li><code>mov eax, ebx</code> gives EAX = <mark class="n">1000h</mark>, the address itself.</li>
-<li><code>mov eax, [ebx]</code> gives EAX = <mark class="n">10000h</mark>, the value stored there.</li>
+<li><code>mov eax, ebx</code> gives EAX = <mark class="n" data-why="No brackets, so EAX gets the address itself.">1000h</mark>, the address itself.</li>
+<li><code>mov eax, [ebx]</code> gives EAX = <mark class="n" data-why="Brackets mean go to that address, so EAX gets the value stored there.">10000h</mark>, the value stored there.</li>
 </ul>
-<div class="note trap"><b>Trap.</b> The class uses MASM style, where <code>mov eax, var1</code> <mark class="t">reads the value</mark> of var1. In NASM you must write <code>[var1]</code> to read memory. In MASM, <code>OFFSET var1</code> gives the address.</div>` },
+<div class="note trap"><b>Trap.</b> The class uses MASM style, where <code>mov eax, var1</code> <mark class="t" data-why="In MASM a plain variable name already reads memory. In NASM the same line gives the address.">reads the value</mark> of var1. In NASM you must write <code>[var1]</code> to read memory. In MASM, <code>OFFSET var1</code> gives the address.</div>` },
 
     { id: "array", title: "Walking through an array with ESI", html: `
-<p>x86 memory is <mark class="k">byte-addressed</mark>: every byte has its own address. An array is a row of equal elements, so the next element is one element size away, not 1 away.</p>
-<div class="note calc"><b>Address of element k (counting from 1).</b> address = <mark class="n">base + (k − 1) × size</mark>. The size is 1 for BYTE, 2 for WORD, 4 for DWORD.</div>
+<p><mark class="s" data-why="What the rule is about. MARIE memory counts in words instead.">x86 memory</mark> is <mark class="p" data-why="How x86 counts memory. This is why the next element is 4 away for a DWORD, not 1.">byte-addressed</mark>: <mark class="u" data-why="This is what byte-addressed means, in plain words.">every byte has its own address</mark>. An array is a row of equal elements, so the next element is one element size away, not 1 away.</p>
+<div class="note calc"><b>Address of element k (counting from 1).</b> address = <mark class="n" data-why="The formula for any element. The k − 1 is there because the first element is 0 steps away.">base + (k − 1) × size</mark>. The size is 1 for BYTE, 2 for WORD, 4 for DWORD.</div>
 <h3>Worked example: add three DWORDs</h3>
 <pre>.data
 array DWORD 10000h, 20000h, 30000h
@@ -164,25 +164,25 @@ add esi, 4              ; move to the next DWORD
 add eax, [esi]          ; EAX = 30000h
 add esi, 4
 add eax, [esi]          ; EAX = 60000h</pre>
-<p>If the array starts at 1000h, ESI holds 1000h, then 1004h, then <mark class="n">1008h</mark>. The sum is 60000h, which is 393,216 in decimal.</p>
-<p>There are two kinds of ADD here. <code>add esi, 4</code> moves the <mark class="k">pointer</mark>. <code>add eax, [esi]</code> adds the <mark class="k">data</mark>. Follow them in two separate columns when you trace.</p>
+<p>If the array starts at 1000h, ESI holds 1000h, then 1004h, then <mark class="n" data-why="Two steps of 4 from 1000h. The third element is always two sizes from the base.">1008h</mark>. The sum is 60000h, which is 393,216 in decimal.</p>
+<p>There are two kinds of ADD here. <code>add esi, 4</code> moves the <mark class="p" data-why="Adding to ESI changes where you look, not the sum.">pointer</mark>. <code>add eax, [esi]</code> adds the <mark class="p" data-why="Adding [esi] to EAX changes the sum, not where you look.">data</mark>. Follow them in two separate columns when you trace.</p>
 <h3>Hexadecimal reminder</h3>
-<p>Element 5 of a DWORD array at 2000h is 16 bytes after the base. 16 is 10h, so the address is <mark class="n">2010h</mark>, not 2016h.</p>
-<div class="note trap"><b>Trap.</b> The third element is <mark class="t">two sizes</mark> from the base, not three. A DWORD array at 2000h has its third element at 2008h.</div>` }
+<p>Element 5 of a DWORD array at 2000h is 16 bytes after the base. 16 is 10h, so the address is <mark class="n" data-why="16 in decimal is 10h. Adding 16 to a hex address as if it were hex gives the wrong 2016h.">2010h</mark>, not 2016h.</p>
+<div class="note trap"><b>Trap.</b> The third element is <mark class="t" data-why="People multiply by 3 for the third element. The first element is at distance 0, so use 2.">two sizes</mark> from the base, not three. A DWORD array at 2000h has its third element at 2008h.</div>` }
   ],
   cheat: [
-    "Assembly to machine code: <mark class=\"k\">one-to-one</mark>. High-level to machine code: <mark class=\"k\">one-to-many</mark>. D = A*B + 10 takes 4 steps.",
-    "Levels, top to bottom: application, high-level, assembly, machine, microprogram, hardware.",
-    "Assembly controls registers, memory and ports with <b>no abstraction layer</b>, but it is tied to one ISA.",
-    "Compiler builders use assembly knowledge to <b>lower IR to machine code</b>: instruction selection, registers, stack frames.",
-    "Assembler <b>encodes</b>. Linker <b>joins object files</b>. Loader <b>puts the program in memory</b>. Debugger steps through it.",
-    "Intel order is <b>destination, source</b>. <code>sub eax, ebx</code> is EAX = EAX − EBX.",
-    "BYTE 8 bits (AL), WORD 16 bits (AX), DWORD 32 bits (EAX). AL is inside AX, and AX is inside EAX.",
-    "MOV: <b>same size, no memory to memory</b>, no constant as destination, CS is never a destination.",
-    "INC adds 1, DEC subtracts 1, NEG flips the sign. All three need a register or memory operand.",
-    "Modes: <code>ebx</code> register, <code>5</code> immediate, <code>var1</code> direct memory, <code>[ebx]</code> register indirect.",
-    "Element k is at <mark class=\"n\">base + (k − 1) × size</mark>. ESI moves by 4 for a DWORD.",
-    "<code>OFFSET array</code> gives the address. <code>[esi]</code> gives the value at the address."
+    `Assembly to machine code: <mark class="u" data-why="Only assembly matches machine code line for line.">one-to-one</mark>. High-level to machine code: <mark class="u" data-why="One line in C or Python becomes many machine steps.">one-to-many</mark>. D = A*B + 10 takes <mark class="n" data-why="Load, multiply, add, store.">4 steps</mark>.`,
+    `<mark class="s" data-why="The topic. Learn the order as one list.">Levels</mark>, top to bottom: application, high-level, assembly, machine, microprogram, hardware.`,
+    `<mark class="s" data-why="The topic of this line.">Assembly</mark> <mark class="p" data-why="What it can do that high-level languages cannot.">controls registers, memory and ports</mark> with <mark class="u" data-why="Its special strength.">no abstraction layer</mark>, but it is <mark class="u" data-why="Its price: the code is not portable.">tied to one ISA</mark>.`,
+    `<mark class="s" data-why="Who needs assembly knowledge.">Compiler builders</mark> use assembly knowledge to <mark class="p" data-why="The compiler's last stage.">lower IR to machine code</mark>: instruction selection, registers, stack frames.`,
+    `<mark class="s" data-why="Tool 1.">Assembler</mark> <mark class="p" data-why="Text becomes machine code.">encodes</mark>. <mark class="s" data-why="Tool 2.">Linker</mark> <mark class="p" data-why="Clue: external references.">joins object files</mark>. <mark class="s" data-why="Tool 3, part of the OS.">Loader</mark> <mark class="p" data-why="Clue: main memory.">puts the program in memory</mark>. <mark class="s" data-why="The tool for finding mistakes.">Debugger</mark> <mark class="p" data-why="It works on a running program.">steps through it</mark>.`,
+    `<mark class="s" data-why="The rule for reading every x86 line.">Intel order</mark> is <mark class="u" data-why="The first operand is the one that changes.">destination, source</mark>. <code>sub eax, ebx</code> is <mark class="t" data-why="Reading left to right gives the wrong sign.">EAX = EAX − EBX</mark>.`,
+    `<mark class="s" data-why="The smallest type.">BYTE</mark> <mark class="n" data-why="1 byte.">8 bits</mark> (AL), <mark class="s" data-why="The middle type.">WORD</mark> <mark class="n" data-why="2 bytes.">16 bits</mark> (AX), <mark class="s" data-why="Double word.">DWORD</mark> <mark class="n" data-why="4 bytes.">32 bits</mark> (EAX). <mark class="u" data-why="Changing the small one changes the big one.">AL is inside AX, and AX is inside EAX</mark>.`,
+    `<mark class="s" data-why="It copies. The source keeps its value.">MOV</mark>: <mark class="u" data-why="The two rules that make most wrong choices invalid.">same size, no memory to memory</mark>, no constant as destination, <mark class="t" data-why="The one segment register you cannot load with MOV.">CS is never a destination</mark>.`,
+    `<mark class="s" data-why="One operand.">INC</mark> <mark class="p" data-why="What it does.">adds 1</mark>, <mark class="s" data-why="One operand.">DEC</mark> <mark class="p" data-why="In MARIE, DEC only stores a decimal number.">subtracts 1</mark>, <mark class="s" data-why="One operand.">NEG</mark> <mark class="p" data-why="A negative value becomes positive.">flips the sign</mark>. All three need <mark class="u" data-why="A constant has no place to store the result.">a register or memory operand</mark>.`,
+    `Modes: <code>ebx</code> <mark class="s" data-why="No brackets, no memory read.">register</mark>, <code>5</code> <mark class="s" data-why="The value is inside the instruction.">immediate</mark>, <code>var1</code> <mark class="s" data-why="A name stands for a memory cell.">direct memory</mark>, <code>[ebx]</code> <mark class="s" data-why="Brackets: the register holds an address.">register indirect</mark>.`,
+    `<mark class="s" data-why="Counting from 1.">Element k</mark> is at <mark class="n" data-why="The first element is 0 steps away, so subtract 1.">base + (k − 1) × size</mark>. ESI moves by <mark class="n" data-why="A DWORD has 4 bytes, and x86 counts in bytes.">4</mark> for a DWORD.`,
+    `<code>OFFSET array</code> gives <mark class="p" data-why="Where the array is.">the address</mark>. <code>[esi]</code> gives <mark class="p" data-why="What is stored there.">the value at the address</mark>.`
   ],
   cards: [
     ["How many machine instructions does one assembly instruction usually become?", "One. The mapping is one-to-one. A high-level statement is one-to-many."],
