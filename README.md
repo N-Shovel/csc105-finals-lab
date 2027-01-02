@@ -51,6 +51,7 @@ js/study.js          mastery, flashcard timing, quiz building, answer checking
 js/game.js           game rules and the 3D computer
 js/keywords.js       words and time blocks of the 2-hour guide
 js/solved.js         what each wrong choice describes, and the trace tables
+js/proof.js          where the notes support each problem-set item
 js/app.js            pages and routing
 ```
 

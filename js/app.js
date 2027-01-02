@@ -147,7 +147,42 @@
   window.addEventListener("resize", place);
   const reachable = root => root.querySelectorAll("mark[data-why]").forEach(m => { m.tabIndex = 0; m.setAttribute("aria-description", penOf(m) + ". " + m.dataset.why); });
 
-  function learn(id, part) {
+  /* Problem set to notes. CSC.proof names the passages that support an item; aim() outlines them and scrolls to the first. */
+  const squash = s => s.replace(/\s+/g, "");
+  const backTo = {}; // item: the page its notes link was opened from
+  function notesLinks(q) {
+    const proof = CSC.proof[q.n];
+    if (!proof) return link("#/learn/" + q.topic, "Read the notes", "");
+    const leaving = () => {
+      const [name, filter = ""] = location.hash.slice(2).split("/");
+      if (name === "set" || name === "solved") history.replaceState(null, "", backTo[q.n] = `#/${name}/${filter}/${q.n}`); // the browser's Back button lands on this item too
+      else backTo[q.n] = name === "quiz" && store.data.session ? "#/quiz" : null;
+    };
+    return h("div", { class: "row" }, Object.keys(proof).map((part, i) => h("a", { class: "btn", href: `#/learn/${q.topic}/${part}/${q.n}`, onclick: leaving },
+      (i ? "Also: " : "See it in the notes: ") + topicOf(q.topic).sections.find(s => s.id === part).title)));
+  }
+  function aim(id, part, n) {
+    const section = document.getElementById("s-" + part), q = topicOf(id).ps.find(x => x.n === n);
+    if (!q || !section) return section?.scrollIntoView();
+    const notes = section.parentElement, proof = CSC.proof[n];
+    notes.querySelectorAll(".here").forEach(x => x.classList.remove("here"));
+    notes.querySelector(".support")?.remove();
+    const find = key => {
+      const all = [...document.getElementById("s-" + key).querySelectorAll(":scope > div :is(p, li, tr, pre, .note)")];
+      return proof[key].map(start => all.find(x => squash(x.textContent).startsWith(squash(start)))).filter(Boolean);
+    };
+    Object.keys(proof).flatMap(find).forEach(x => x.classList.add("here"));
+    const back = backTo[n] || `#/solved/${id}/${n}`;
+    notes.append(h("aside", { class: "support", "aria-label": "The problem these notes support" },
+      h("p", {}, h("b", {}, `Part ${n.replace("-", ", item ")}. `), h("span", { html: q.q })),
+      h("p", {}, "Answer: ", h("b", { html: q.c[q.a] })),
+      h("div", { class: "row" }, link(back, back === "#/quiz" ? "Back to your quiz" : "Back to the problem", "btn primary"),
+        Object.keys(proof).filter(key => key !== part).map(key => link(`#/learn/${id}/${key}/${n}`, "Also: " + topicOf(id).sections.find(s => s.id === key).title)))));
+    (proof[part] && find(part)[0] || section).scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  const toItem = n => document.getElementById("q-" + n)?.scrollIntoView({ behavior: "instant" });
+
+  function learn(id, part, n) {
     const t = topicOf(id);
     if (!t) return learnIndex();
     const readKey = s => t.id + "/" + s.id;
@@ -185,7 +220,7 @@
         h("section", { class: "part" }, h("h2", {}, "Sources"), h("p", { class: "soft" }, t.source + "."),
           h("ul", {}, t.refs.map(([text, u]) => h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener" }, text))))))));
     reachable(main);
-    if (part) document.getElementById("s-" + part)?.scrollIntoView();
+    if (part) aim(id, part, n);
   }
 
   /* ---------- Labs ---------- */
@@ -342,7 +377,7 @@
 
   /* ---------- Questions (quiz and problem set) ---------- */
   function question(q, { order = [0, 1, 2, 3], picked = null, feedback = true, label, onpick, solved = false }) {
-    const box = h("div", { class: "item" });
+    const box = h("div", { class: "item", id: q.n && "q-" + q.n });
     const draw = () => {
       const done = picked != null && feedback;
       box.replaceChildren(
@@ -352,7 +387,7 @@
           ...!solved && { type: "button", disabled: done, "aria-pressed": String(picked === ci), onclick: () => { picked = ci; onpick?.(ci); draw(); } },
           class: "opt" + (done && ci === q.a ? " right" : done && ci === picked ? " wrong" : picked === ci ? " picked" : "")
         }, h("span", { class: "l" }, ABC[pos]), h("span", {}, h("span", { html: q.c[ci] }), done && ci === q.a ? h("small", {}, h("b", {}, "Correct answer")) : done && q.not[ci] ? [q.is && h("small", {}, "Describes: ", h("b", {}, q.is[ci])), h("small", { html: (ci === picked ? "<b>Your answer.</b> " : "") + q.not[ci] })] : "")))),
-        done ? h("div", { class: "why", role: solved ? null : "status" }, h("p", { html: `<b>${solved ? "Solution." : picked === q.a ? "Correct." : "Not quite."}</b> ` + q.why }), q.trap ? h("p", { html: '<mark class="t">Exam trap</mark> ' + q.trap }) : "", link("#/learn/" + q.topic, "Read the notes", "")) : "");
+        done ? h("div", { class: "why", role: solved ? null : "status" }, h("p", { html: `<b>${solved ? "Solution." : picked === q.a ? "Correct." : "Not quite."}</b> ` + q.why }), q.trap ? h("p", { html: '<mark class="t">Exam trap</mark> ' + q.trap }) : "", notesLinks(q)) : "");
     };
     draw();
     return box;
@@ -445,18 +480,19 @@
     const chip = (key, text) => link(base + (key ? "/" + key : ""), text, "btn" + ((filter || "") === key ? " on" : ""));
     return h("div", { class: "row" }, chip("", "All"), chip("I", "Part I"), chip("II", "Part II"), topics.filter(t => t.ps.length).map(t => chip(t.id, t.short)));
   }
-  function setPage(filter) {
+  function setPage(filter, n) {
     page(h("h1", {}, "Problem set, explained"),
       h("p", { class: "lede" }, "All 62 items, reworded, with the same item numbers and the same choice letters as your PDF. Choose an answer to see why it is right and why each other choice is wrong."),
       h("div", { class: "note" }, h("p", {}, "The class PDF has no answer key. These answers were worked out from the handouts and references, and the traces were run in the simulator on this site. If your instructor says otherwise, follow your instructor.")),
       setChips("#/set", filter),
       setItems(filter).map(q => question(q, { label: setLabel(q), onpick: ci => study.record(q.id, ci === q.a) })));
+    toItem(n);
   }
-  function solvedPage(filter) {
+  function solvedPage(filter, n) {
     const { is, trace } = CSC.solved, { EXAMPLES, online } = CSC.logic.marie;
     const runOnline = id => { const e = EXAMPLES.find(x => x.id === id); return online(e.src, e.inputs); };
     page(h("h1", {}, "Problem set, solved"),
-      h("p", { class: "lede" }, "Every item with its answer, the solution, and what each wrong choice really describes. Same item numbers and choice letters as your PDF."),
+      h("p", { class: "lede" }, "Every item with its answer, the solution, and what each wrong choice really describes. The button under each item opens the notes at the exact lines that support it. Same item numbers and choice letters as your PDF."),
       h("div", { class: "note" }, h("p", {}, "The class PDF has no answer key, so these answers were worked out from the handouts and references. If your instructor says otherwise, follow your instructor. To test yourself first, use the ", h("a", { href: "#/set" }, "Problem set"), " page.")),
       setChips("#/solved", filter),
       setItems(filter).map((q, i, list) => {
@@ -466,6 +502,7 @@
           h("p", {}, h("a", { href: runOnline(t.run), target: "_blank", rel: "noopener" }, "Run this program in MARIE.js"), ". Press Assemble, then Step. Registers are in hex, so 000A is 10 and FFFE is -2. ", t.tip));
         return box;
       }));
+    toItem(n);
   }
 
   /* ---------- Cheat sheet ---------- */
@@ -519,14 +556,14 @@
   const titles = { "": "", learn: "Learn", keywords: "Keywords", labs: "Labs", practice: "Practice", game: "Game", cards: "Flashcards", quiz: "Quiz", set: "Problem set", solved: "Solved set", sheet: "Cheat sheet" };
   function route(first) {
     if (location.hash === "#main") return;
-    const [name = "", a, b] = location.hash.replace(/^#\/?/, "").split("/");
+    const [name = "", a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
     const key = routes[name] ? name : "";
-    if (key === "learn" && b && main.dataset.at === "learn/" + a) return document.getElementById("s-" + b)?.scrollIntoView();
+    if (key === "learn" && b && main.dataset.at === "learn/" + a) return aim(a, b, c);
     if (key === "keywords" && a && main.dataset.at?.startsWith("keywords/")) return document.getElementById("k-" + a)?.scrollIntoView(); // same page: keep what is covered
     main.dataset.at = key + "/" + (a || "");
     leave?.(); leave = null; hush();
     window.scrollTo({ top: 0, behavior: "instant" });
-    routes[key](a, b);
+    routes[key](a, b, c);
     document.title = (titles[key] ? titles[key] + " | " : "") + "CSC105 finals lab";
     document.querySelectorAll(".top nav a").forEach(x => x.getAttribute("href") === "#/" + key && key ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
     const nav = document.querySelector(".top nav"), tab = nav.querySelector("[aria-current]");
