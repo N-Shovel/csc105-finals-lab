@@ -453,7 +453,8 @@
       setItems(filter).map(q => question(q, { label: setLabel(q), onpick: ci => study.record(q.id, ci === q.a) })));
   }
   function solvedPage(filter) {
-    const { is, trace } = CSC.solved;
+    const { is, trace } = CSC.solved, { EXAMPLES, online } = CSC.logic.marie;
+    const runOnline = id => { const e = EXAMPLES.find(x => x.id === id); return online(e.src, e.inputs); };
     page(h("h1", {}, "Problem set, solved"),
       h("p", { class: "lede" }, "Every item with its answer, the solution, and what each wrong choice really describes. Same item numbers and choice letters as your PDF."),
       h("div", { class: "note" }, h("p", {}, "The class PDF has no answer key, so these answers were worked out from the handouts and references. If your instructor says otherwise, follow your instructor. To test yourself first, use the ", h("a", { href: "#/set" }, "Problem set"), " page.")),
@@ -461,7 +462,8 @@
       setItems(filter).map((q, i, list) => {
         const code = q.code === list[i - 1]?.code ? null : q.code; // items 11 to 20 share one program
         const box = question({ ...q, code, is: is[q.n] }, { picked: q.a, solved: true, label: setLabel(q) }), t = trace[q.n];
-        if (t) box.append(h("h3", {}, t.title), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, t.cols.map(c => h("th", { scope: "col" }, c)))), h("tbody", {}, t.rows.map(r => h("tr", {}, r.map(c => h("td", {}, c))))))));
+        if (t) box.append(h("h3", {}, t.title), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, t.cols.map(c => h("th", { scope: "col" }, c)))), h("tbody", {}, t.rows.map(r => h("tr", {}, r.map(c => h("td", {}, c))))))),
+          h("p", {}, h("a", { href: runOnline(t.run), target: "_blank", rel: "noopener" }, "Run this program in MARIE.js"), ". Press Assemble, then Step. Registers are in hex, so 000A is 10 and FFFE is -2. ", t.tip));
         return box;
       }));
   }

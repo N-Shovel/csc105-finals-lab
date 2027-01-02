@@ -1,7 +1,15 @@
 /* MARIE: assembler, CPU, problem-set traces, practice generators, content shape. */
 const assert = require("node:assert");
 const CSC = require("./load.js")(["js/topics/marie.js", "js/labs/marie.js"]);
-const { assemble, run, decode, signed, EXAMPLES } = CSC.logic.marie;
+const { assemble, run, decode, signed, online, EXAMPLES } = CSC.logic.marie;
+
+/* The MARIE.js link carries the exact program, and the inputs one per line. */
+{
+  const code = "Input / 100% & #1\nHalt", url = online(code, "-2, 5"), sent = JSON.parse(decodeURIComponent(url.split("#project=")[1]));
+  assert.equal(url.split("#").length, 2);
+  assert.equal(sent.code, code);
+  assert.equal(sent.inputs[0].queued, "-2\n5");
+}
 const plain = v => JSON.parse(JSON.stringify(v)); // objects from the vm have other prototypes
 
 const exec = (src, opt) => {

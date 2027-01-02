@@ -197,7 +197,8 @@ One,  DEC 1</pre>
 <li>Run executes everything. Step runs one instruction at a time. A breakpoint pauses at a chosen line. The symbol map lists every label with its address.</li>
 </ol>
 <div class="note calc"><b>Worked example from the video.</b> With <code>ORG 100</code> and the lines Load, Add, Store, Output, Halt, the code uses 100 to 104. So Num1 (DEC 10) is at 105, Num2 (DEC 5) at 106 and Sum at 107. The output is 15 in Dec and F in hex.</div>
-<p>The assembler also writes a <code>.lst</code> listing and a <code>.map</code> symbol file. You can read them, but the simulator runs only the .mex file.</p>` }
+<p>The assembler also writes a <code>.lst</code> listing and a <code>.map</code> symbol file. You can read them, but the simulator runs only the .mex file.</p>
+<p><b>In the browser:</b> <a href="https://marie.js.org/" target="_blank" rel="noopener">MARIE.js</a> is an online simulator. Its Assemble button also loads the program, so you do not need a .mex file. Choose Decimal in the Output log. The exam items about .mas and .mex are about the desktop simulator.</p>` }
     ],
 
     cheat: [
@@ -345,6 +346,7 @@ One,  DEC 1</pre>
     refs: [
       ["The Essentials of Computer Organization and Architecture, chapter 4 sample. L. Null and J. Lobur, Jones and Bartlett", "https://samples.jbpub.com/9781449600068/00068_CH04_Null3e.pdf"],
       ["A Guide to the MARIE Machine Simulator Environment. Null and Lobur, copy hosted by York University", "https://www.eecs.yorku.ca/~jeff/courses/fun/compiler/Marie/DocumentationFromWeb/MarieGuide.pdf"],
+      ["MARIE.js, an online MARIE simulator", "https://marie.js.org/"],
       ["MARIE Instruction Set (with Opcodes). MARIE.js project wiki", "https://github.com/MARIE-js/MARIE.js/wiki/MARIE-Instruction-Set-(with-Opcodes)"]
     ]
   });

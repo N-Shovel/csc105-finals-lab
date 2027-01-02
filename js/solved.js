@@ -1,6 +1,6 @@
 /* The solved problem set. Solutions and reasons come from the topic files.
    is: what each wrong choice describes, a to d. The right answer is "". Plain text, no HTML.
-   trace: line-by-line tables, shown under the item they are named after. */
+   trace: line-by-line tables, shown under the item they are named after. run: the same program in the MARIE simulator's examples. */
 CSC.solved = {
   is: {
     "I-1": ["a made-up name", "", "a made-up name", "a made-up name. RISC itself is real: a CPU style with simple instructions"],
@@ -68,7 +68,7 @@ CSC.solved = {
     "II-35": ["out-of-order execution", "", "a fix for structural hazards", "a halted CPU"]
   },
   trace: {
-    "I-11": { title: "Line by line, for items 11 to 20", cols: ["Line", "What happens", "AC", "x", "y", "z"], rows: [
+    "I-11": { title: "Line by line, for items 11 to 20", run: "ps-trace", tip: "Use Step, not Run. Line 8 skips the Halt, so Run goes on into the data words.", cols: ["Line", "What happens", "AC", "x", "y", "z"], rows: [
       ["Start", "The values in the problem", "10", "2", "10", "0"],
       ["1 Load x", "x is copied into AC", "2", "2", "10", "0"],
       ["2 Store y", "AC is copied into y", "2", "2", "2", "0"],
@@ -80,14 +80,14 @@ CSC.solved = {
       ["8 Skipcond 000", "AC < 0 is true, so the next line is skipped", "-2", "2", "2", "-2"],
       ["9 Halt", "Changes no value", "-2", "2", "2", "-2"]
     ] },
-    "I-26": { title: "Line by line", cols: ["Line", "What happens", "AC", "D"], rows: [
+    "I-26": { title: "Line by line", run: "abc", cols: ["Line", "What happens", "AC", "D"], rows: [
       ["Load A", "A is copied into AC", "10", "0"],
       ["Add B", "AC = 10 + 5", "15", "0"],
       ["Subt C", "AC = 15 \u2212 3", "12", "0"],
       ["Store D", "AC is copied into D", "12", "12"],
       ["Halt", "The program stops", "12", "12"]
     ] },
-    "I-27": { title: "Line by line", cols: ["Line", "What happens", "AC", "X"], rows: [
+    "I-27": { title: "Line by line", run: "ps-loop", cols: ["Line", "What happens", "AC", "X"], rows: [
       ["Load N", "N is copied into AC", "3", "0"],
       ["Store X", "AC is copied into X", "3", "3"],
       ["LOOP, Load X", "The first and only time", "3", "3"],

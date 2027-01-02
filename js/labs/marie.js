@@ -236,7 +236,13 @@
       src: "Input\nStore Arg\nJnS Double     / call\nLoad Result\nOutput\nHalt\nDouble, HEX 0  / return address goes here\nLoad Arg\nAdd Arg\nStore Result\nJumpI Double   / return\nArg, DEC 0\nResult, DEC 0" }
   ];
 
-  CSC.logic.marie = { NAMES, hex, signed, decode, assemble, run, EXAMPLES };
+  /* A link that opens a program in MARIE.js, the online simulator, with decimal input and output.
+     It is the address its own Share button makes. It reads one input per line. */
+  const online = (code, inputs = "") => "https://marie.js.org/#project=" + encodeURIComponent(JSON.stringify({
+    code, inputs: [{ format: "dec", consumed: "", queued: inputs.split(/[\s,]+/).filter(Boolean).join("\n") }], outputMode: "dec"
+  }));
+
+  CSC.logic.marie = { NAMES, hex, signed, decode, assemble, run, online, EXAMPLES };
 
   /* ---------- Shared drawing ---------- */
 
@@ -292,8 +298,10 @@
     blurb: "Pick a program or write your own. Predict the final AC, then step through it one instruction, or one register transfer, at a time.",
     mount(el) {
       const pick = h("select", { onchange: () => use(EXAMPLES[pick.value]) }, EXAMPLES.map((e, i) => h("option", { value: i }, e.name)));
-      const code = h("textarea", { rows: 14, spellcheck: "false", autocapitalize: "off", oninput: () => { status.textContent = "Source changed. Assemble again to run the new version."; } });
-      const input = h("input", { type: "text", placeholder: "for example -2, 5" });
+      const code = h("textarea", { rows: 14, spellcheck: "false", autocapitalize: "off", oninput: () => { status.textContent = "Source changed. Assemble again to run the new version."; aim(); } });
+      const input = h("input", { type: "text", placeholder: "for example -2, 5", oninput: () => aim() });
+      const away = h("a", { class: "btn", target: "_blank", rel: "noopener" }, "Open in MARIE.js");
+      const aim = () => { away.href = online(code.value, input.value); };
       const acc = h("input", { type: "number", value: 0, min: -32768, max: 32767 });
       const guess = h("input", { type: "number", placeholder: "optional" });
       const status = h("p", { class: "soft", role: "status" });
@@ -301,7 +309,7 @@
       const errors = h("div", { role: "alert" }), player = h("div", { class: "marie-player" });
       let prog, result, stepper, pos = 0, wasMicro = false;
 
-      function use(e) { code.value = e.src; input.value = e.inputs; acc.value = e.ac; guess.value = ""; load(); }
+      function use(e) { code.value = e.src; input.value = e.inputs; acc.value = e.ac; guess.value = ""; aim(); load(); }
 
       function load() {
         const bad = [], words = input.value.split(/[\s,]+/).filter(Boolean);
@@ -347,7 +355,8 @@
           h("div", { class: "marie-side" }, field("Example program", pick), field("Source code", code)),
           h("div", { class: "marie-side" },
             field("Input values", input), field("AC before the program starts", acc), field("Predict AC when it stops (decimal)", guess),
-            h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", onclick: load }, "Assemble and load")),
+            h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", onclick: load }, "Assemble and load"), away),
+            h("p", { class: "soft" }, "MARIE.js is a free online simulator. Press Assemble, then Step. It shows registers in hex, so FFFE means -2, and AC starts at 0."),
             h("label", { class: "marie-check" }, micro, "Show micro-steps (register transfers)"), status)),
         errors, player);
       use(EXAMPLES[0]);

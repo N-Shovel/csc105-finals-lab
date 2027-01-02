@@ -10,7 +10,7 @@ A study site for the CSC105 Computer Organization and Architecture final: notes 
 |---|---|
 | **Learn** | Seven topics. Five highlighters: subject, predicate, what is unique, exam trap, number or formula. Point at a highlight, or tap it, to see why it is marked. *Cover highlights* keeps the subject and hides the rest so you can test yourself. |
 | **Keywords** | A 2-hour guide in timed blocks. Each important word has a short description and its unique word, the clue that gives it away in a question. *Cover answers* hides both so you can test yourself. |
-| **Labs** | Step-by-step visualizers, such as a MARIE simulator, a pipeline diagram builder and RAID write and rebuild. |
+| **Labs** | Step-by-step visualizers, such as a MARIE simulator (it can also open your program in [MARIE.js](https://marie.js.org/)), a pipeline diagram builder and RAID write and rebuild. |
 | **Practice** | Problems with new numbers every time. Answers are checked, and the solution is shown step by step with a picture. |
 | **Game** | A broken computer in 3D with seven dead parts, one per topic. Solve a practice problem to repair a part before the computer overheats. |
 | **Flashcards** | Missed cards come back soon. Known cards come back after a few hours, then the next day. |
