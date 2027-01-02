@@ -60,7 +60,7 @@
           h("p", {}, "Monday, January 4, 8:00 to 10:00 AM. Face to face, multiple choice.")),
         h("div", { class: "dip" },
           h("ul", { class: "pins l", "aria-label": "Topics" }, left),
-          h("div", { class: "body" }, big, small, h("span", { class: "when" }, `Overall mastery ${pct(overall)}`, bar(overall)), link("#/learn/" + n.t.id, "Study " + n.t.short)),
+          h("div", { class: "body" }, big, small, h("span", { class: "when" }, `Overall mastery ${pct(overall)}`, bar(overall)), link("#/learn/" + n.t.id, "Study " + n.t.short), link("#/game", "Play the repair game", "play")),
           h("ul", { class: "pins r", "aria-label": "Tools" }, right)))),
       h("div", { class: "wrap" },
         h("section", { class: "section" }, h("h2", {}, "Four days, one plan"),
@@ -202,20 +202,17 @@
   }
 
   /* ---------- Practice ---------- */
-  function practice(id) {
-    const p = problems.find(x => x.id === id);
-    if (!p) return page(h("h1", {}, "Practice problems"), h("p", { class: "lede" }, "New numbers every time. Work it out on paper, type your answer, then compare with the drawn solution."),
-      h("div", { class: "cardlist" }, [...problems].sort((a, b) => topicOf(a.topic).n - topicOf(b.topic).n).map(x => h("a", { href: "#/practice/" + x.id }, h("span", { class: "no" }, String(topicOf(x.topic).n)),
-        h("b", {}, x.title), h("span", { class: "pct" }, store.data.solved[x.id] ? `${store.data.solved[x.id]} solved` : "")))));
-    const slot = h("div", {});
+  /* One problem with its form, steps and picture. choose() returns the generator for each new problem.
+     after(right, clean), used by the game, runs on every check and returns text to add to the result. */
+  function workbench(slot, choose, after) {
     const fresh = () => {
-      const q = p.make(rng(seed()));
+      const p = choose(), q = p.make(rng(seed()));
       let clean = true, shown = 0, scored = false;
       const out = h("p", { role: "status", class: "stem" });
       const inputs = q.fields.map((f, i) => {
         const name = "f" + i;
-        const input = f.kind === "choice" ? h("select", { id: name }, h("option", { value: "" }, "Choose"), f.options.map(o => h("option", { value: o }, o)))
-          : h("input", { type: "text", id: name, autocomplete: "off", inputmode: f.kind === "num" ? "text" : null });
+        const input = f.kind === "choice" ? h("select", { id: name, required: !!after }, h("option", { value: "" }, "Choose"), f.options.map(o => h("option", { value: o }, o)))
+          : h("input", { type: "text", id: name, autocomplete: "off", inputmode: f.kind === "num" ? "text" : null, required: !!after });
         return { f, input, box: h("label", { class: "field", for: name }, h("span", { html: f.label }), input) };
       });
       const steps = h("ol", { class: "steps" }), pic = h("div", { class: "stage" });
@@ -231,12 +228,81 @@
         const all = marks.every(Boolean);
         out.textContent = all ? (clean ? "Correct." : "Correct, with help. Try a new one without the steps.") : `${marks.filter(Boolean).length} of ${marks.length} correct. Check the red box, or show the first step.`;
         if (all && clean && !scored) { scored = true; store.data.solved[p.id] = (store.data.solved[p.id] || 0) + 1; store.save(); }
+        if (after) out.append(" " + after(all, clean));
         if (all) while (shown < q.steps.length) more.click();
       } }, h("div", { class: "ans" }, inputs.map(x => x.box), h("button", { class: "btn primary" }, "Check")));
       slot.replaceChildren(h("div", { class: "item", html: q.html }), h("div", { class: "item" }, form, out), h("div", { class: "row", style: "margin-top:18px" }, more, h("button", { type: "button", class: "btn", onclick: fresh }, "New problem")), steps, pic);
     };
-    page(h("p", {}, h("a", { href: "#/practice" }, "All practice problems")), h("h1", {}, p.title), slot, h("p", {}, link("#/learn/" + p.topic, "Notes for " + topicOf(p.topic).short)));
     fresh();
+  }
+  function practice(id) {
+    const p = problems.find(x => x.id === id);
+    if (!p) return page(h("h1", {}, "Practice problems"), h("p", { class: "lede" }, "New numbers every time. Work it out on paper, type your answer, then compare with the drawn solution."),
+      h("div", { class: "cardlist" }, [...problems].sort((a, b) => topicOf(a.topic).n - topicOf(b.topic).n).map(x => h("a", { href: "#/practice/" + x.id }, h("span", { class: "no" }, String(topicOf(x.topic).n)),
+        h("b", {}, x.title), h("span", { class: "pct" }, store.data.solved[x.id] ? `${store.data.solved[x.id]} solved` : "")))));
+    const slot = h("div", {});
+    page(h("p", {}, h("a", { href: "#/practice" }, "All practice problems")), h("h1", {}, p.title), slot, h("p", {}, link("#/learn/" + p.topic, "Notes for " + topicOf(p.topic).short)));
+    workbench(slot, () => p);
+  }
+
+  /* ---------- Game ---------- */
+  const { PARTS, start: newGame, answer, over } = CSC.logic.game;
+  let match = newGame(); // kept while the tab is open, so reading the notes does not lose the game
+  function game() {
+    let view = null, gone = false;
+    leave = () => { gone = true; view?.dispose(); };
+    const say = h("p", { role: "status", class: "say" }), heat = h("i", {}), hot = h("b", {});
+    const again = h("button", { type: "button", class: "btn", onclick: () => { match = newGame(); refresh(); } });
+    const buttons = PARTS.map(p => {
+      const state = h("small", {}), t = topicOf(p.topic);
+      return { p, state, el: h("button", { type: "button", class: "partbtn", onclick: () => open(p.topic) }, h("span", { class: "no" }, String(t.n)), h("span", {}, h("b", {}, p.name), h("small", {}, t.short)), state) };
+    }).sort((a, b) => topicOf(a.p.topic).n - topicOf(b.p.topic).n);
+    const title = h("h1", { id: "job" }), slot = h("div", {}), notes = h("p", {});
+    const job = h("dialog", { class: "job", "aria-labelledby": "job", onclose: () => refresh() },
+      h("header", {}, title, h("button", { type: "button", class: "btn", onclick: () => job.close() }, "Back to the computer")), slot, notes);
+    const stage = h("div", { class: "rig" }, h("p", { class: "soft" }, "Loading the 3D view..."));
+
+    function refresh() {
+      const end = over(match), n = Object.keys(match.fixed).length;
+      heat.style.width = match.heat + "%";
+      hot.textContent = `Heat ${match.heat}%`;
+      say.textContent = end === "won" ? `You repaired all ${PARTS.length} parts. The computer runs again.`
+        : end === "lost" ? `The computer overheated with ${n} of ${PARTS.length} parts repaired. Start over to try again.`
+        : `${n} of ${PARTS.length} parts repaired. ${n ? "Pick the next one." : "Pick a part to start."}`;
+      again.textContent = end === "won" ? "Play again" : "Start over";
+      again.classList.toggle("primary", !!end);
+      buttons.forEach(({ p, el, state }) => {
+        const ok = !!match.fixed[p.topic];
+        el.classList.toggle("ok", ok);
+        el.setAttribute("aria-disabled", ok || !!end); // not disabled: that would drop the keyboard focus when the dialog closes
+        state.textContent = ok ? "Works" : "Dead";
+      });
+      view?.show(match);
+    }
+    function open(topic) {
+      if (over(match) || match.fixed[topic]) return;
+      const part = PARTS.find(p => p.topic === topic), t = topicOf(topic);
+      const list = rng(seed()).shuffle(problems.filter(x => x.topic === topic));
+      let i = 0;
+      title.textContent = "Repair: " + part.name;
+      notes.replaceChildren(link("#/learn/" + topic, "Notes for " + t.short, ""), " Your game waits here.");
+      workbench(slot, () => list[i++ % list.length], (right, clean) => {
+        if (over(match) || match.fixed[topic]) return "";
+        answer(match, topic, right, clean);
+        if (match.fixed[topic]) return `${part.name} works again. Heat is ${match.heat}%.`;
+        if (over(match)) return "The computer overheated. Read the solution, then go back and start over.";
+        return right ? "" : `Heat is now ${match.heat}%.`;
+      });
+      job.showModal();
+    }
+
+    page(h("h1", {}, "Repair the computer"),
+      h("p", { class: "lede" }, "Seven parts are dead, one for each topic. Solve a part's problem on your own to repair it. A wrong answer adds 20% heat and a repair removes 10%. At 100% the computer overheats."),
+      h("div", { class: "hud" }, h("div", { class: "heat" }, hot, h("span", { class: "meter" }, heat)), say, again),
+      stage, h("div", { class: "partlist", role: "group", "aria-label": "Parts" }, buttons.map(b => b.el)), job);
+    refresh();
+    CSC.scene(stage, open).then(v => { if (gone) return v.dispose(); view = v; v.show(match); },
+      () => { if (!gone) stage.replaceChildren(h("p", { class: "soft" }, "The 3D view could not load. It needs internet and WebGL. You can still play with the buttons below.")); });
   }
 
   /* ---------- Flashcards ---------- */
@@ -275,19 +341,18 @@
   }
 
   /* ---------- Questions (quiz and problem set) ---------- */
-  function question(q, { order = [0, 1, 2, 3], picked = null, feedback = true, label, onpick }) {
+  function question(q, { order = [0, 1, 2, 3], picked = null, feedback = true, label, onpick, solved = false }) {
     const box = h("div", { class: "item" });
     const draw = () => {
       const done = picked != null && feedback;
       box.replaceChildren(
         h("p", { class: "src" }, label),
         h("div", { class: "stem", html: q.q }), q.code ? h("pre", {}, q.code) : "",
-        h("div", { class: "opts" }, order.map((ci, pos) => h("button", {
-          type: "button", disabled: done, "aria-pressed": String(picked === ci),
-          class: "opt" + (done && ci === q.a ? " right" : done && ci === picked ? " wrong" : picked === ci ? " picked" : ""),
-          onclick: () => { picked = ci; onpick?.(ci); draw(); }
-        }, h("span", { class: "l" }, ABC[pos]), h("span", {}, h("span", { html: q.c[ci] }), done && ci === q.a ? h("small", {}, h("b", {}, "Correct answer")) : done && q.not[ci] ? h("small", { html: (ci === picked ? "<b>Your answer.</b> " : "") + q.not[ci] }) : "")))),
-        done ? h("div", { class: "why", role: "status" }, h("p", { html: `<b>${picked === q.a ? "Correct." : "Not quite."}</b> ` + q.why }), q.trap ? h("p", { html: '<mark class="t">Exam trap</mark> ' + q.trap }) : "", link("#/learn/" + q.topic, "Read the notes", "")) : "");
+        h("div", { class: "opts" }, order.map((ci, pos) => h(solved ? "div" : "button", {
+          ...!solved && { type: "button", disabled: done, "aria-pressed": String(picked === ci), onclick: () => { picked = ci; onpick?.(ci); draw(); } },
+          class: "opt" + (done && ci === q.a ? " right" : done && ci === picked ? " wrong" : picked === ci ? " picked" : "")
+        }, h("span", { class: "l" }, ABC[pos]), h("span", {}, h("span", { html: q.c[ci] }), done && ci === q.a ? h("small", {}, h("b", {}, "Correct answer")) : done && q.not[ci] ? [q.is && h("small", {}, "Describes: ", h("b", {}, q.is[ci])), h("small", { html: (ci === picked ? "<b>Your answer.</b> " : "") + q.not[ci] })] : "")))),
+        done ? h("div", { class: "why", role: solved ? null : "status" }, h("p", { html: `<b>${solved ? "Solution." : picked === q.a ? "Correct." : "Not quite."}</b> ` + q.why }), q.trap ? h("p", { html: '<mark class="t">Exam trap</mark> ' + q.trap }) : "", link("#/learn/" + q.topic, "Read the notes", "")) : "");
     };
     draw();
     return box;
@@ -371,15 +436,34 @@
   }
 
   /* ---------- Problem set ---------- */
-  function setPage(filter) {
+  const setLabel = q => `Part ${q.n.replace("-", ", item ")}. ${topicOf(q.topic).short}`;
+  function setItems(filter) {
     const all = study.bank().filter(q => q.set).sort((a, b) => (a.n.split("-")[0].length - b.n.split("-")[0].length) || (+a.n.split("-")[1] - +b.n.split("-")[1]));
-    const list = all.filter(q => !filter || q.n.startsWith(filter + "-") || q.topic === filter);
-    const chip = (key, text) => link("#/set" + (key ? "/" + key : ""), text, "btn" + ((filter || "") === key ? " on" : ""));
+    return all.filter(q => !filter || q.n.startsWith(filter + "-") || q.topic === filter);
+  }
+  function setChips(base, filter) {
+    const chip = (key, text) => link(base + (key ? "/" + key : ""), text, "btn" + ((filter || "") === key ? " on" : ""));
+    return h("div", { class: "row" }, chip("", "All"), chip("I", "Part I"), chip("II", "Part II"), topics.filter(t => t.ps.length).map(t => chip(t.id, t.short)));
+  }
+  function setPage(filter) {
     page(h("h1", {}, "Problem set, explained"),
       h("p", { class: "lede" }, "All 62 items, reworded, with the same item numbers and the same choice letters as your PDF. Choose an answer to see why it is right and why each other choice is wrong."),
       h("div", { class: "note" }, h("p", {}, "The class PDF has no answer key. These answers were worked out from the handouts and references, and the traces were run in the simulator on this site. If your instructor says otherwise, follow your instructor.")),
-      h("div", { class: "row" }, chip("", "All"), chip("I", "Part I"), chip("II", "Part II"), topics.filter(t => t.ps.length).map(t => chip(t.id, t.short))),
-      list.map(q => question(q, { label: `Part ${q.n.replace("-", ", item ")}. ${topicOf(q.topic).short}`, onpick: ci => study.record(q.id, ci === q.a) })));
+      setChips("#/set", filter),
+      setItems(filter).map(q => question(q, { label: setLabel(q), onpick: ci => study.record(q.id, ci === q.a) })));
+  }
+  function solvedPage(filter) {
+    const { is, trace } = CSC.solved;
+    page(h("h1", {}, "Problem set, solved"),
+      h("p", { class: "lede" }, "Every item with its answer, the solution, and what each wrong choice really describes. Same item numbers and choice letters as your PDF."),
+      h("div", { class: "note" }, h("p", {}, "The class PDF has no answer key, so these answers were worked out from the handouts and references. If your instructor says otherwise, follow your instructor. To test yourself first, use the ", h("a", { href: "#/set" }, "Problem set"), " page.")),
+      setChips("#/solved", filter),
+      setItems(filter).map((q, i, list) => {
+        const code = q.code === list[i - 1]?.code ? null : q.code; // items 11 to 20 share one program
+        const box = question({ ...q, code, is: is[q.n] }, { picked: q.a, solved: true, label: setLabel(q) }), t = trace[q.n];
+        if (t) box.append(h("h3", {}, t.title), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, t.cols.map(c => h("th", { scope: "col" }, c)))), h("tbody", {}, t.rows.map(r => h("tr", {}, r.map(c => h("td", {}, c))))))));
+        return box;
+      }));
   }
 
   /* ---------- Cheat sheet ---------- */
@@ -390,13 +474,53 @@
     reachable(main);
   }
 
-  const routes = { "": home, learn, labs: labsPage, practice, cards: cardsPage, quiz: quizSetup, set: setPage, sheet };
-  const titles = { "": "", learn: "Learn", labs: "Labs", practice: "Practice", cards: "Flashcards", quiz: "Quiz", set: "Problem set", sheet: "Cheat sheet" };
+  /* ---------- Keywords: the 2-hour guide ---------- */
+  function keywords(part) {
+    const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+    const hides = [], toc = [];
+    let end = 0;
+    const blocks = CSC.keywords.map((b, i) => {
+      const from = end, t = topicOf(b.topic), id = b.topic || "b" + i, key = "kw:" + id;
+      end += b.min;
+      const tick = h("a", { href: "#/keywords/" + id, class: store.data.plan[key] ? "read" : "" }, `${clock(from)} ${t ? t.short : b.title}`);
+      toc.push(tick);
+      const done = h("label", {}, h("input", { type: "checkbox", checked: !!store.data.plan[key], onchange: e => { store.data.plan[key] = e.target.checked; store.save(); tick.className = e.target.checked ? "read" : ""; } }), "Done with this block");
+      const head = [h("h2", {}, t ? t.short : b.title), h("p", { class: "soft" }, `${clock(from)} to ${clock(end)}, ${b.min} minutes${t ? `. ${b.words.length} words, ${t.ps.length || "no"} problem-set items` : ""}.`)];
+      if (!t) return h("section", { class: "part", id: "k-" + id }, head, h("p", {}, b.text),
+        b.last ? h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", onclick: () => { hides.forEach(f => f(true)); blocks[0].scrollIntoView(); } }, "Cover all words and start again"), link("#/quiz", "Take a quiz")) : "", done);
+      const box = h("div", { class: "kw-box" }, h("table", { class: "kw" },
+        h("thead", {}, h("tr", {}, ["Keyword", "What it is", "Unique word"].map(x => h("th", { scope: "col" }, x)))),
+        h("tbody", {}, b.words.map(([word, what, clue]) => {
+          const answer = h("td", { tabindex: -1 }, h("button", { type: "button", class: "btn peek", "aria-label": "Show " + word, onclick: () => { row.classList.add("shown"); answer.focus({ preventScroll: true }); } }, "Show"), h("span", {}, what));
+          const row = h("tr", {}, h("th", { scope: "row" }, word), answer, h("td", {}, h("mark", { class: "u" }, clue)));
+          return row;
+        }))));
+      const hide = on => {
+        box.classList.toggle("kw-hide", on);
+        box.querySelectorAll(".shown").forEach(r => r.classList.remove("shown"));
+        cover.setAttribute("aria-pressed", on);
+        cover.textContent = on ? "Show answers" : "Cover answers";
+      };
+      const cover = h("button", { type: "button", class: "btn", "aria-pressed": "false", onclick: () => hide(!box.classList.contains("kw-hide")) }, "Cover answers");
+      hides.push(hide);
+      return h("section", { class: "part", id: "k-" + id }, head, cover, box, done);
+    });
+    page(h("div", { class: "learn" }, h("nav", { class: "toc", "aria-label": "Time blocks" }, h("h2", { style: "font-size:19px;margin-bottom:6px" }, "2 hours"), toc),
+      h("article", {}, h("h1", {}, "Keywords in 2 hours"),
+        h("p", { class: "lede" }, "Only the important words. The unique word is the clue that tells you which answer it is when you see it in a question."),
+        h("ol", {}, h("li", {}, "Use the first half of a block to read the words out loud."), h("li", {}, "Press Cover answers. Say the description and the unique word, then press Show."), h("li", {}, "When the time of the block ends, go to the next one. The topics with the most problem-set items come first.")),
+        blocks)));
+    if (part) document.getElementById("k-" + part)?.scrollIntoView();
+  }
+
+  const routes = { "": home, learn, keywords, labs: labsPage, practice, game, cards: cardsPage, quiz: quizSetup, set: setPage, solved: solvedPage, sheet };
+  const titles = { "": "", learn: "Learn", keywords: "Keywords", labs: "Labs", practice: "Practice", game: "Game", cards: "Flashcards", quiz: "Quiz", set: "Problem set", solved: "Solved set", sheet: "Cheat sheet" };
   function route(first) {
     if (location.hash === "#main") return;
     const [name = "", a, b] = location.hash.replace(/^#\/?/, "").split("/");
     const key = routes[name] ? name : "";
     if (key === "learn" && b && main.dataset.at === "learn/" + a) return document.getElementById("s-" + b)?.scrollIntoView();
+    if (key === "keywords" && a && main.dataset.at?.startsWith("keywords/")) return document.getElementById("k-" + a)?.scrollIntoView(); // same page: keep what is covered
     main.dataset.at = key + "/" + (a || "");
     leave?.(); leave = null; hush();
     window.scrollTo({ top: 0, behavior: "instant" });

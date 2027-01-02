@@ -341,7 +341,7 @@ new P  = 0001 XOR 0110 XOR 1111 = 1000</pre>
     { n: "II-26", q: "What is the minimum number of drives for RAID 5, and how many drives can fail at the same time without data loss?",
       c: ["2 drives, 1 failure", "3 drives, 1 failure", "4 drives, 2 failures", "5 drives, 3 failures"], a: 1,
       why: "RAID 5 needs at least two data blocks and one parity block per stripe, so 3 drives. One XOR parity can rebuild only one missing block.",
-      not: ["2 drives with 1 failure is RAID 1.", "", "4 drives with 2 failures is RAID 6.", "No standard level in this course has these numbers. Single parity never survives 3 failures."],
+      not: ["RAID 5 needs at least two data blocks and one parity block in each stripe, so 2 drives are not enough.", "", "RAID 6 has two parity blocks, so it needs one more drive and survives one more failure.", "No standard level in this course has these numbers. Single parity never survives 3 failures."],
       trap: "Choice c is the RAID 6 pair. Remember 5: 3 and 1. Remember 6: 4 and 2." }
   ],
 

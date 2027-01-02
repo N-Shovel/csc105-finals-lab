@@ -239,7 +239,8 @@ td .meter { margin-top: 10px; }
 .item .src { font-size: 14px; line-height: 1.2; color: var(--soft); margin: 0 0 9px; }
 .opts { display: grid; gap: 8px; max-width: 800px; }
 .opt { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; text-align: left; padding: 11px 14px; border: 1px solid var(--rule); background: var(--paper); color: inherit; font: inherit; cursor: pointer; border-radius: 8px; min-height: 50px; }
-.opt:not(:disabled):hover { background: var(--hover); border-color: var(--edge); }
+div.opt { cursor: default; } /* solved set: nothing to press */
+button.opt:not(:disabled):hover { background: var(--hover); border-color: var(--edge); }
 .opt .l { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel); font: 600 14.5px/1 var(--body); }
 .opt.picked, .opt.right, .opt.wrong { border-color: var(--tone); box-shadow: 0 0 0 1px var(--tone); }
 .opt.picked { --tone: var(--brand); background: var(--brand-soft); }
@@ -271,7 +272,7 @@ td .meter { margin-top: 10px; }
   .toc a { flex: none; }
   .toc h2 { display: none; }
 }
-@media (max-width: 1080px) {
+@media (max-width: 1200px) {
   .top .wrap { flex-wrap: wrap; gap: 0 14px; padding-top: 6px; }
   .brand { flex: 1; }
   .top nav { order: 3; flex: 1 0 100%; margin-inline: -11px; }

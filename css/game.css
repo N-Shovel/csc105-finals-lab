@@ -1,0 +1,26 @@
+/* Game page */
+.hud { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin-top: 22px; }
+.heat { flex: 0 1 220px; }
+.heat b { font: 600 16px/1.4 var(--digits); font-variant-numeric: tabular-nums; }
+.heat .meter { height: 8px; }
+.heat .meter i { background: var(--bad); }
+.say { flex: 1 1 260px; max-width: none; margin: 0; font-weight: 600; }
+.rig { height: clamp(280px, min(62vh, 60vw), 620px); margin: 14px 0; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, light-dark(#ffffff, #3a424c), light-dark(#d5dee8, #1a1e23)); }
+.rig canvas { display: block; }
+.rig p { padding: 20px; }
+.partlist { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.partbtn { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 14px 10px 10px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--hair); border-radius: 8px; box-shadow: var(--shadow4); cursor: pointer; }
+.partbtn:hover { box-shadow: var(--shadow16); }
+.partbtn[aria-disabled=true] { cursor: default; box-shadow: none; }
+.partbtn .no { display: grid; place-items: center; height: 40px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font: 600 18px/1 var(--digits); }
+.partbtn b { display: block; font: 600 16.5px/1.3 var(--head); }
+.partbtn small { font-size: 14px; color: var(--soft); }
+.partbtn > small { font-weight: 600; color: var(--bad); }
+.partbtn.ok > small { color: var(--good); }
+.job { width: min(860px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 0 24px 24px; color: inherit; background: var(--canvas); border: 1px solid var(--hair); border-radius: 12px; box-shadow: var(--shadow16); overscroll-behavior: contain; }
+.job::backdrop { background: rgb(0 0 0 / .5); overflow: hidden; overscroll-behavior: contain; }
+.job header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 16px 0 12px; background: var(--canvas); border-bottom: 1px solid var(--hair); }
+.job h1 { font-size: 24px; }
+.job .stage:empty { min-height: 0; }
+.body .play { color: #fff; min-height: 40px; display: inline-flex; align-items: center; }
+@media print { .rig, .partlist, .hud { display: none; } }

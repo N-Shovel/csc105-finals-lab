@@ -1,0 +1,18 @@
+/* Keywords page */
+.kw-box { container-type: inline-size; }
+.kw th[scope=row] { width: 25%; color: var(--ink); font-size: 16px; border-bottom-color: var(--hair); }
+.kw td:last-child { width: 27%; }
+.kw td:focus { outline: none; }
+.peek { display: none; }
+.kw-hide tr:not(.shown) .peek { display: inline-flex; }
+.kw-hide tr:not(.shown) :is(.peek + span, mark) { display: none; }
+/* Narrow: each word becomes a small block, so the description keeps its full width. */
+@container (width < 560px) {
+  .kw, .kw tbody, .kw tr, .kw tbody th, .kw td { display: block; }
+  .kw thead { display: none; }
+  .kw tr { padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .kw th[scope=row], .kw td, .kw td:last-child { width: auto; padding: 2px 0; border: 0; }
+  .kw td:last-child::before { content: "Unique word: "; color: var(--soft); }
+  .kw-hide tr:not(.shown) td:last-child { display: none; }
+}
+@media print { .kw tr { break-inside: avoid; } }
